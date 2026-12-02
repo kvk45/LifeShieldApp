@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.StudyUrlStreamPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:LifeShieldApp.Controls"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="UrlStreamRootPage"
+    Title="Web Stream"
+    x:DataType="vm:StudyUrlStreamViewModel"
+    BackgroundColor="#0F0F12">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12" MaximumWidthRequest="1100" HorizontalOptions="Fill">
+
+            <!-- Header + Web Vault Shortcut -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label
+                        Text="Universal Social &amp; Web Extractor"
+                        TextColor="#FFFFFF"
+                        FontSize="20"
+                        FontAttributes="Bold" />
+                    <Label
+                        Text="Ad-free extraction from Facebook, Instagram, X/Twitter, or direct .mp4/.m3u8 links"
+                        TextColor="#94A3B8"
+                        FontSize="12" />
+                </VerticalStackLayout>
+
+                <Button
+                    Grid.Column="1"
+                    Text="Open Web Vault"
+                    Command="{Binding OpenWebVaultCommand}"
+                    BackgroundColor="#1A1A24"
+                    BorderColor="#00E5FF"
+                    BorderWidth="1"
+                    TextColor="#00E5FF"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    CornerRadius="16"
+                    HeightRequest="38"
+                    Padding="14,0"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <!-- URL Input Card -->
+            <Border
+                Padding="12"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="Share or Paste Social / Lecture Link"
+                        TextColor="#CBD5E1"
+                        FontSize="12"
+                        FontAttributes="Bold" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border
+                            Grid.Column="0"
+                            StrokeShape="RoundRectangle 10"
+                            Stroke="#272730"
+                            BackgroundColor="#0F0F12"
+                            Padding="10,4">
+                            <Entry
+                                Text="{Binding UrlInput}"
+                                Placeholder="https://fb.watch/..., instagram.com/reel/..., x.com/..."
+                                PlaceholderColor="#64748B"
+                                TextColor="#FFFFFF"
+                                FontSize="13"
+                                ReturnType="Go"
+                                ReturnCommand="{Binding ExtractStreamCommand}" />
+                        </Border>
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Paste"
+                            Command="{Binding PasteFromClipboardCommand}"
+                            BackgroundColor="#272730"
+                            TextColor="#FFFFFF"
+                            FontSize="12"
+                            CornerRadius="10"
+                            HeightRequest="42"
+                            Padding="14,0" />
+                    </Grid>
+
+                    <Button
+                        Text="Extract &amp; Auto-Play Stream"
+                        Command="{Binding ExtractStreamCommand}"
+                        BackgroundColor="#00E5FF"
+                        TextColor="#0F0F12"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="44" />
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsExtracting}"
+                        IsVisible="{Binding IsExtracting}"
+                        Color="#00E5FF"
+                        HeightRequest="26" />
+
+                    <Label
+                        Text="{Binding StatusMessage}"
+                        TextColor="#94A3B8"
+                        FontSize="12"
+                        LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Extracted Stream Preview & Quality Chips & Download Flow -->
+            <VerticalStackLayout IsVisible="{Binding HasExtractedStream}" Spacing="12">
+
+                <Border
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="#272730"
+                    BackgroundColor="#000000"
+                    Padding="0">
+                    <toolkit:MediaElement
+                        x:Name="InlinePreviewPlayer"
+                        Source="{Binding PreviewMediaSource}"
+                        ShouldAutoPlay="True"
+                        ShouldMute="False"
+                        Volume="1.0"
+                        ShouldShowPlaybackControls="True"
+                        Aspect="AspectFit"
+                        HeightRequest="290"
+                        BackgroundColor="#000000" />
+                </Border>
+
+                <Border
+                    Padding="12"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="#272730"
+                    BackgroundColor="#1A1A24">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <controls:MediaBadgeView
+                                Grid.Column="0"
+                                BadgeText="{Binding PlatformBadge}"
+                                VerticalOptions="Center" />
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                <Label
+                                    Text="{Binding ExtractedTitle}"
+                                    TextColor="#FFFFFF"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding ExtractedMetadataText}"
+                                    TextColor="#00E5FF"
+                                    FontSize="12" />
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="2"
+                                Text="Cinema Mode"
+                                Command="{Binding PlayInCinemaCommand}"
+                                BackgroundColor="#00E5FF"
+                                TextColor="#0F0F12"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="14,0"
+                                VerticalOptions="Center" />
+                        </Grid>
+
+                        <!-- Dynamic Video Quality Switcher -->
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding AvailableQualities}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:StreamQualityOption">
+                                        <Button
+                                            Text="{Binding Label}"
+                                            Command="{Binding Source={x:Reference UrlStreamRootPage}, Path=BindingContext.SelectStreamQualityCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#0F0F12"
+                                            BorderColor="#272730"
+                                            BorderWidth="1"
+                                            TextColor="#FFFFFF"
+                                            FontSize="11"
+                                            CornerRadius="14"
+                                            Padding="12,4"
+                                            MinimumHeightRequest="34" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+
+                        <!-- Download Action Flow (Routes to StudyDownloadQualityPage with WebUrlStream origin) -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button
+                                Grid.Column="0"
+                                Text="Download Video Quality"
+                                Command="{Binding DownloadVideoCommand}"
+                                BackgroundColor="#10B981"
+                                TextColor="#0F0F12"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="42" />
+                            <Button
+                                Grid.Column="1"
+                                Text="Download Audio (up to 320k)"
+                                Command="{Binding DownloadAudioCommand}"
+                                BackgroundColor="#6366F1"
+                                TextColor="#FFFFFF"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="42" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

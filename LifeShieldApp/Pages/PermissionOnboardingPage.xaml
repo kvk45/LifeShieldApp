@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.PermissionOnboardingPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    Title="Permissions &amp; Privacy Setup"
+    Shell.NavBarIsVisible="False"
+    x:DataType="vm:PermissionOnboardingViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="*,Auto" Padding="20,24">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="16" MaximumWidthRequest="760" HorizontalOptions="Center">
+
+                <!-- Hero -->
+                <VerticalStackLayout Spacing="8" Margin="0,8,0,6">
+                    <Border
+                        Padding="10,4"
+                        StrokeShape="RoundRectangle 20"
+                        Stroke="#00E5FF"
+                        StrokeThickness="1"
+                        BackgroundColor="#122632"
+                        HorizontalOptions="Start">
+                        <Label
+                            Text="LIFESHIELD ZERO-AD LEARNING"
+                            TextColor="#00E5FF"
+                            FontSize="11"
+                            FontAttributes="Bold" />
+                    </Border>
+
+                    <Label
+                        Text="Transparent Permissions Setup"
+                        TextColor="#FFFFFF"
+                        FontSize="26"
+                        FontAttributes="Bold" />
+                    <Label
+                        Text="LifeShield works offline-first and blocks ads locally on your device. Here is why we ask for each system permission before you start:"
+                        TextColor="#94A3B8"
+                        FontSize="14" />
+                </VerticalStackLayout>
+
+                <!-- Card 1: Storage & Media -->
+                <Border
+                    Padding="16"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="#272730"
+                    BackgroundColor="#1A1A24">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Text="Storage &amp; Offline Media Vault"
+                            TextColor="#FFFFFF"
+                            FontSize="16"
+                            FontAttributes="Bold" />
+
+                        <Border
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Padding="8,3"
+                            StrokeShape="RoundRectangle 8"
+                            Stroke="{Binding StorageStatusColor}"
+                            BackgroundColor="#121218"
+                            VerticalOptions="Center">
+                            <Label
+                                Text="{Binding StorageStatusText}"
+                                TextColor="{Binding StorageStatusColor}"
+                                FontSize="11"
+                                FontAttributes="Bold" />
+                        </Border>
+
+                        <Label
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Text="Required to save downloaded study lectures, MP3/MP4 files in the offline vaults, and play local device media in VLC Cinema mode."
+                            TextColor="#CBD5E1"
+                            FontSize="13" />
+                    </Grid>
+                </Border>
+
+                <!-- Card 2: Notifications -->
+                <Border
+                    Padding="16"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="#272730"
+                    BackgroundColor="#1A1A24">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Text="Notifications &amp; Lecture Alerts"
+                            TextColor="#FFFFFF"
+                            FontSize="16"
+                            FontAttributes="Bold" />
+
+                        <Border
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Padding="8,3"
+                            StrokeShape="RoundRectangle 8"
+                            Stroke="{Binding NotificationStatusColor}"
+                            BackgroundColor="#121218"
+                            VerticalOptions="Center">
+                            <Label
+                                Text="{Binding NotificationStatusText}"
+                                TextColor="{Binding NotificationStatusColor}"
+                                FontSize="11"
+                                FontAttributes="Bold" />
+                        </Border>
+
+                        <Label
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Text="Alerts you when subscribed educational channels publish new lectures or background vault downloads finish."
+                            TextColor="#CBD5E1"
+                            FontSize="13" />
+                    </Grid>
+                </Border>
+
+                <!-- Card 3: Local Network / Wi-Fi -->
+                <Border
+                    Padding="16"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="#272730"
+                    BackgroundColor="#1A1A24">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Text="Local Network &amp; P2P Wi-Fi Transfer"
+                            TextColor="#FFFFFF"
+                            FontSize="16"
+                            FontAttributes="Bold" />
+
+                        <Border
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Padding="8,3"
+                            StrokeShape="RoundRectangle 8"
+                            Stroke="{Binding NetworkStatusColor}"
+                            BackgroundColor="#121218"
+                            VerticalOptions="Center">
+                            <Label
+                                Text="{Binding NetworkStatusText}"
+                                TextColor="{Binding NetworkStatusColor}"
+                                FontSize="11"
+                                FontAttributes="Bold" />
+                        </Border>
+
+                        <Label
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Text="Enables offline peer-to-peer QR media sharing across nearby devices on the same Wi-Fi without cellular data."
+                            TextColor="#CBD5E1"
+                            FontSize="13" />
+                    </Grid>
+                </Border>
+
+                <!-- Optional Status Notice -->
+                <Label
+                    IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}"
+                    Text="{Binding StatusMessage}"
+                    TextColor="#F59E0B"
+                    FontSize="13" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom Action Bar -->
+        <VerticalStackLayout Grid.Row="1" Spacing="10" Margin="0,14,0,0" MaximumWidthRequest="760" HorizontalOptions="Center">
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="#00E5FF"
+                HorizontalOptions="Center" />
+
+            <Button
+                Text="Grant Permissions &amp; Start Learning"
+                Command="{Binding GrantPermissionsAndStartCommand}"
+                IsEnabled="{Binding IsNotBusy}"
+                BackgroundColor="#00E5FF"
+                TextColor="#0B0F17"
+                FontSize="15"
+                FontAttributes="Bold"
+                CornerRadius="12"
+                HeightRequest="50" />
+
+            <Button
+                Text="Skip for Now (Review Anytime in Settings)"
+                Command="{Binding SkipForNowCommand}"
+                IsEnabled="{Binding IsNotBusy}"
+                BackgroundColor="Transparent"
+                TextColor="#94A3B8"
+                FontSize="13"
+                HeightRequest="38" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

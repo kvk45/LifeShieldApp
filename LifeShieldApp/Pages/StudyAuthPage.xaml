@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.StudyAuthPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:data="clr-namespace:LifeShieldApp.Data"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="AuthRootPage"
+    Title="Study Auth &amp; Sync"
+    x:DataType="vm:StudyAuthViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16,14" Spacing="16">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label
+                        Text="Study Sync Hub"
+                        TextColor="#FFFFFF"
+                        FontSize="22"
+                        FontAttributes="Bold" />
+                    <Label
+                        Text="Zero-ad educational feeds synced locally"
+                        TextColor="#94A3B8"
+                        FontSize="12" />
+                </VerticalStackLayout>
+
+                <Button
+                    Grid.Column="1"
+                    Text="Open Feed"
+                    Command="{Binding GoToFeedCommand}"
+                    BackgroundColor="#1A1A24"
+                    BorderColor="#00E5FF"
+                    BorderWidth="1"
+                    TextColor="#00E5FF"
+                    FontSize="12"
+                    CornerRadius="18"
+                    Padding="14,6"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <!-- Status / Error -->
+            <Border
+                IsVisible="{Binding HasError}"
+                Padding="12,8"
+                StrokeShape="RoundRectangle 10"
+                BackgroundColor="#2A1215"
+                Stroke="#7F1D1D">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label
+                        Grid.Column="0"
+                        Text="{Binding ErrorBanner}"
+                        TextColor="#FCA5A5"
+                        FontSize="12"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="1"
+                        Text="OK"
+                        Command="{Binding DismissErrorCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#FCA5A5"
+                        FontSize="11"
+                        Padding="6,2" />
+                </Grid>
+            </Border>
+
+            <!-- Google Account Sign-In Card -->
+            <Border
+                Padding="16"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="Google Account Sync"
+                        TextColor="#FFFFFF"
+                        FontSize="16"
+                        FontAttributes="Bold" />
+                    <Label
+                        Text="Sign in with YouTube Read-Only access to pull your educational subscriptions automatically."
+                        TextColor="#94A3B8"
+                        FontSize="12" />
+
+                    <Entry
+                        Placeholder="Google OAuth Client ID (Desktop/Mobile)"
+                        PlaceholderColor="#64748B"
+                        TextColor="#FFFFFF"
+                        BackgroundColor="#0F0F12"
+                        FontSize="13"
+                        Text="{Binding GoogleClientId, Mode=TwoWay}" />
+
+                    <Button
+                        Text="{Binding GoogleButtonText}"
+                        Command="{Binding SignInGoogleCommand}"
+                        BackgroundColor="#4285F4"
+                        TextColor="#FFFFFF"
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        CornerRadius="24"
+                        HeightRequest="46" />
+
+                    <Button
+                        Text="Embedded WebView Sign-In (No OAuth Key)"
+                        Command="{Binding OpenEmbeddedWebViewCommand}"
+                        Clicked="OnOpenEmbeddedWebViewClicked"
+                        BackgroundColor="#0F0F12"
+                        BorderColor="#4285F4"
+                        BorderWidth="1"
+                        TextColor="#93C5FD"
+                        FontAttributes="Bold"
+                        FontSize="13"
+                        CornerRadius="22"
+                        HeightRequest="42" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Zero-Cloud OPML / XML Import Card -->
+            <Border
+                Padding="16"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="Offline OPML / XML Import"
+                        TextColor="#FFFFFF"
+                        FontSize="16"
+                        FontAttributes="Bold" />
+                    <Label
+                        Text="Import a YouTube subscription_manager OPML/XML export instantly with zero cloud credentials."
+                        TextColor="#94A3B8"
+                        FontSize="12" />
+
+                    <Button
+                        Text="Import Subscriptions (OPML/XML)"
+                        Command="{Binding ImportOpmlCommand}"
+                        BackgroundColor="#0F0F12"
+                        BorderColor="#00E5FF"
+                        BorderWidth="1"
+                        TextColor="#00E5FF"
+                        FontAttributes="Bold"
+                        FontSize="13"
+                        CornerRadius="22"
+                        HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Followed Channels Management -->
+            <Border
+                Padding="16"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label
+                            Grid.Column="0"
+                            Text="Public Channel &amp; Handle Sync (@UPSC_Prep, @KhanAcademy)"
+                            TextColor="#FFFFFF"
+                            FontSize="15"
+                            FontAttributes="Bold"
+                            VerticalOptions="Center" />
+                        <ActivityIndicator
+                            Grid.Column="1"
+                            IsRunning="{Binding IsBusy}"
+                            IsVisible="{Binding IsBusy}"
+                            Color="#00E5FF"
+                            HeightRequest="20"
+                            WidthRequest="20" />
+                    </Grid>
+
+                    <Label
+                        Text="{Binding StatusMessage}"
+                        TextColor="#94A3B8"
+                        FontSize="12" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry
+                            Grid.Column="0"
+                            Placeholder="@handle, UC... ID, or channel URL"
+                            PlaceholderColor="#64748B"
+                            TextColor="#FFFFFF"
+                            BackgroundColor="#0F0F12"
+                            Text="{Binding NewChannelIdentifier, Mode=TwoWay}"
+                            ReturnType="Done"
+                            Completed="OnAddChannelCompleted" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Follow"
+                            Command="{Binding AddChannelCommand}"
+                            BackgroundColor="#00E5FF"
+                            TextColor="#0F0F12"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            Padding="14,8" />
+                    </Grid>
+
+                    <CollectionView
+                        ItemsSource="{Binding Channels}"
+                        HeightRequest="240"
+                        SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="data:SubscribedChannel">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="4">
+                                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                        <Label
+                                            Text="{Binding DisplayName}"
+                                            TextColor="#FFFFFF"
+                                            FontAttributes="Bold"
+                                            FontSize="13"
+                                            LineBreakMode="TailTruncation" />
+                                        <Label
+                                            Text="{Binding Identifier}"
+                                            TextColor="#00E5FF"
+                                            FontSize="11"
+                                            LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+
+                                    <Button
+                                        Grid.Column="1"
+                                        Text="Active"
+                                        Command="{Binding Source={x:Reference AuthRootPage}, Path=BindingContext.ToggleChannelEnabledCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#00E5FF"
+                                        TextColor="#0F0F12"
+                                        FontSize="11"
+                                        CornerRadius="8"
+                                        Padding="10,4"
+                                        MinimumHeightRequest="32">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsEnabled}" Value="False">
+                                                <Setter Property="Text" Value="Paused" />
+                                                <Setter Property="BackgroundColor" Value="#272730" />
+                                                <Setter Property="TextColor" Value="#94A3B8" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+
+                                    <Button
+                                        Grid.Column="2"
+                                        Text="Del"
+                                        Command="{Binding Source={x:Reference AuthRootPage}, Path=BindingContext.RemoveChannelCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#7F1D1D"
+                                        TextColor="#FFFFFF"
+                                        FontSize="11"
+                                        CornerRadius="8"
+                                        Padding="10,4"
+                                        MinimumHeightRequest="32" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Embedded WebView Session Login Modal -->
+        <Grid
+            IsVisible="{Binding IsEmbeddedWebViewVisible}"
+            BackgroundColor="#0F0F12"
+            RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="12,10" BackgroundColor="#1A1A24">
+                <Label
+                    Grid.Column="0"
+                    Text="Sign in to Google / YouTube"
+                    TextColor="#FFFFFF"
+                    FontAttributes="Bold"
+                    FontSize="14"
+                    VerticalOptions="Center" />
+                <Button
+                    Grid.Column="1"
+                    Text="Capture Session"
+                    Clicked="OnCaptureWebViewSessionClicked"
+                    BackgroundColor="#00E5FF"
+                    TextColor="#0F0F12"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    CornerRadius="16"
+                    Padding="12,4"
+                    MinimumHeightRequest="34" />
+                <Button
+                    Grid.Column="2"
+                    Text="Close"
+                    Command="{Binding CloseEmbeddedWebViewCommand}"
+                    BackgroundColor="#272730"
+                    TextColor="#FFFFFF"
+                    FontSize="12"
+                    CornerRadius="16"
+                    Padding="12,4"
+                    MinimumHeightRequest="34" />
+            </Grid>
+
+            <WebView
+                x:Name="GoogleLoginWebView"
+                Grid.Row="1"
+                Navigated="OnGoogleWebViewNavigated" />
+        </Grid>
+    </Grid>
+</ContentPage>

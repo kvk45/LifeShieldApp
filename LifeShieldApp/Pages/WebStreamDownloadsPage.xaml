@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.WebStreamDownloadsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:data="clr-namespace:LifeShieldApp.Data"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="WebVaultRootPage"
+    Title="Web Vault"
+    x:DataType="vm:WebStreamDownloadsViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="10" Padding="12,12,12,0">
+
+        <!-- Row 0: Web Vault Header + Extractor Shortcut -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <VerticalStackLayout Grid.Column="0" Spacing="1">
+                <Label
+                    Text="Web Stream Vault"
+                    TextColor="#FFFFFF"
+                    FontSize="18"
+                    FontAttributes="Bold" />
+                <Label
+                    Text="Isolated storage for extracted website &amp; direct URL downloads"
+                    TextColor="#94A3B8"
+                    FontSize="11" />
+            </VerticalStackLayout>
+
+            <Button
+                Grid.Column="1"
+                Text="+ Extract URL"
+                Command="{Binding OpenExtractorCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#00E5FF"
+                BorderWidth="1"
+                TextColor="#00E5FF"
+                FontAttributes="Bold"
+                FontSize="12"
+                CornerRadius="16"
+                HeightRequest="36"
+                Padding="12,0"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Row 1: Segmented Bar [ Videos ] / [ Audios ] -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button
+                Grid.Column="0"
+                Text="Videos"
+                Command="{Binding SelectVideoLibraryCommand}"
+                BackgroundColor="#00E5FF"
+                TextColor="#0F0F12"
+                FontAttributes="Bold"
+                CornerRadius="18"
+                HeightRequest="42">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsVideoTabSelected}" Value="False">
+                        <Setter Property="BackgroundColor" Value="#1A1A24" />
+                        <Setter Property="TextColor" Value="#94A3B8" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button
+                Grid.Column="1"
+                Text="Audios"
+                Command="{Binding SelectAudioLibraryCommand}"
+                BackgroundColor="#1A1A24"
+                TextColor="#94A3B8"
+                FontAttributes="Bold"
+                CornerRadius="18"
+                HeightRequest="42">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsAudioTabSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="#00E5FF" />
+                        <Setter Property="TextColor" Value="#0F0F12" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- Row 2: Privacy Storage Switch Card -->
+        <Border
+            Grid.Row="2"
+            Padding="14,10"
+            StrokeShape="RoundRectangle 12"
+            Stroke="#272730"
+            BackgroundColor="#1A1A24">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                    <Label
+                        Text="Show downloads in device gallery / file manager"
+                        TextColor="#FFFFFF"
+                        FontAttributes="Bold"
+                        FontSize="13" />
+                    <Label
+                        Text="{Binding PrivacyStatusText}"
+                        TextColor="#00E5FF"
+                        FontSize="11" />
+                </VerticalStackLayout>
+
+                <Switch
+                    Grid.Column="1"
+                    IsToggled="{Binding IsPublicStorageEnabled, Mode=OneWay}"
+                    Toggled="OnPrivacySwitchToggled"
+                    OnColor="#00E5FF"
+                    ThumbColor="#FFFFFF"
+                    VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Row 3: Folder Filter Chips + Create Folder -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <ScrollView Grid.Column="0" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout
+                    BindableLayout.ItemsSource="{Binding FolderFilters}"
+                    Spacing="6"
+                    Padding="0,2">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Button
+                                Text="{Binding .}"
+                                Command="{Binding Source={x:Reference WebVaultRootPage}, Path=BindingContext.SelectFolderFilterCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="#1A1A24"
+                                BorderColor="#272730"
+                                BorderWidth="1"
+                                TextColor="#FFFFFF"
+                                FontSize="12"
+                                CornerRadius="14"
+                                Padding="12,4"
+                                MinimumHeightRequest="34" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Button
+                Grid.Column="1"
+                Text="+ Folder"
+                Command="{Binding CreateFolderCommand}"
+                BackgroundColor="#00E5FF"
+                TextColor="#0F0F12"
+                FontAttributes="Bold"
+                FontSize="12"
+                CornerRadius="14"
+                Padding="12,4"
+                MinimumHeightRequest="34" />
+        </Grid>
+
+        <!-- Row 4: Status -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
+            <Label Grid.Column="0" Text="{Binding StatusMessage}" TextColor="#94A3B8" FontSize="12" VerticalOptions="Center" />
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#00E5FF" HeightRequest="18" WidthRequest="18" />
+        </Grid>
+
+        <!-- Row 5: Web Stream Downloaded Files List -->
+        <CollectionView
+            Grid.Row="5"
+            ItemsSource="{Binding Downloads}"
+            ItemSizingStrategy="MeasureFirstItem"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="28" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label
+                        Text="{Binding EmptyMessage}"
+                        TextColor="#94A3B8"
+                        FontSize="14"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:DownloadedMediaItem">
+                    <Border
+                        Margin="2,4"
+                        Padding="10"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#272730"
+                        BackgroundColor="#1A1A24">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={x:Reference WebVaultRootPage}, Path=BindingContext.PlayOfflineCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="10">
+                            <Border Grid.Column="0" WidthRequest="72" HeightRequest="60" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                                <Grid>
+                                    <Label
+                                        Text="{Binding ContainerName}"
+                                        TextColor="#00E5FF"
+                                        FontAttributes="Bold"
+                                        FontSize="13"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />
+                                    <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="72" HeightRequest="60" />
+                                </Grid>
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding Title}"
+                                    TextColor="#FFFFFF"
+                                    FontAttributes="Bold"
+                                    FontSize="14"
+                                    MaxLines="1"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding SourceUrl}"
+                                    TextColor="#64748B"
+                                    FontSize="11"
+                                    MaxLines="1"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding MetadataLine}"
+                                    TextColor="#00E5FF"
+                                    FontSize="11"
+                                    LineBreakMode="TailTruncation" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding FolderName}" TextColor="#E2E8F0" FontSize="10" FontAttributes="Bold" />
+                                    <Label Text="•" TextColor="#64748B" FontSize="10" />
+                                    <Label Text="{Binding VisibilityBadge}" TextColor="#94A3B8" FontSize="10" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="2"
+                                Text="⋮"
+                                Command="{Binding Source={x:Reference WebVaultRootPage}, Path=BindingContext.OpenItemActionsCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="Transparent"
+                                TextColor="#FFFFFF"
+                                FontSize="18"
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                Padding="0"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

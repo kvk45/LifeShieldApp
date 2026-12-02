@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.StudyChannelDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="ChannelHubRootPage"
+    Title="{Binding ChannelTitle}"
+    Shell.NavBarIsVisible="False"
+    x:DataType="vm:StudyChannelDetailViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="0">
+
+        <!-- Row 0: Compact Navigation Bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="12,10">
+            <Button
+                Grid.Column="0"
+                Text="←"
+                Command="{Binding GoBackCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#272730"
+                BorderWidth="1"
+                TextColor="#FFFFFF"
+                FontSize="18"
+                WidthRequest="42"
+                HeightRequest="38"
+                CornerRadius="12"
+                Padding="0" />
+
+            <Label
+                Grid.Column="1"
+                Text="{Binding ChannelTitle}"
+                TextColor="#FFFFFF"
+                FontAttributes="Bold"
+                FontSize="15"
+                MaxLines="1"
+                LineBreakMode="TailTruncation"
+                VerticalOptions="Center" />
+
+            <ActivityIndicator
+                Grid.Column="2"
+                IsRunning="{Binding IsLoading}"
+                IsVisible="{Binding IsLoading}"
+                Color="#00E5FF"
+                WidthRequest="22"
+                HeightRequest="22"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Row 1: Channel Banner, Avatar, Handle, Subscriber Count & Subscribe Dropdown -->
+        <VerticalStackLayout Grid.Row="1" Spacing="0">
+            <Grid HeightRequest="120" BackgroundColor="#162032">
+                <Image Source="{Binding BannerUrl}" Aspect="AspectFill" HeightRequest="120" />
+                <BoxView BackgroundColor="#44000000" InputTransparent="True" />
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,12">
+                <Border
+                    Grid.Column="0"
+                    WidthRequest="62"
+                    HeightRequest="62"
+                    StrokeShape="RoundRectangle 31"
+                    Stroke="#00E5FF"
+                    StrokeThickness="2"
+                    BackgroundColor="#1A1A24">
+                    <Grid>
+                        <Label
+                            Text="{Binding ChannelInitial}"
+                            TextColor="#00E5FF"
+                            FontAttributes="Bold"
+                            FontSize="24"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                        <Image Source="{Binding AvatarUrl}" Aspect="AspectFill" WidthRequest="62" HeightRequest="62" />
+                    </Grid>
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label
+                        Text="{Binding ChannelTitle}"
+                        TextColor="#FFFFFF"
+                        FontSize="19"
+                        FontAttributes="Bold"
+                        MaxLines="1"
+                        LineBreakMode="TailTruncation" />
+                    <Label
+                        Text="{Binding ChannelHandle}"
+                        TextColor="#00E5FF"
+                        FontSize="12"
+                        LineBreakMode="TailTruncation" />
+                    <Label
+                        Text="{Binding SubscriberCountText}"
+                        TextColor="#94A3B8"
+                        FontSize="12"
+                        LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+
+                <Button
+                    Grid.Column="2"
+                    Text="{Binding SubscribeButtonText}"
+                    Command="{Binding SubscribeButtonCommand}"
+                    BackgroundColor="{Binding SubscribeButtonBackgroundColor}"
+                    TextColor="#FFFFFF"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    CornerRadius="18"
+                    Padding="16,8"
+                    HeightRequest="38"
+                    VerticalOptions="Center" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Row 2: Three-Tab Navigation Bar [ Playlists ] [ Videos ] [ Shorts ] -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8" Padding="14,4,14,10">
+            <Button
+                Grid.Column="0"
+                Text="Playlists"
+                Command="{Binding SelectPlaylistsTabCommand}"
+                BackgroundColor="#00E5FF"
+                TextColor="#0F0F12"
+                FontAttributes="Bold"
+                FontSize="13"
+                CornerRadius="16"
+                HeightRequest="38">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsPlaylistsTabSelected}" Value="False">
+                        <Setter Property="BackgroundColor" Value="#1A1A24" />
+                        <Setter Property="TextColor" Value="#94A3B8" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button
+                Grid.Column="1"
+                Text="Videos"
+                Command="{Binding SelectVideosTabCommand}"
+                BackgroundColor="#1A1A24"
+                TextColor="#94A3B8"
+                FontAttributes="Bold"
+                FontSize="13"
+                CornerRadius="16"
+                HeightRequest="38">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsVideosTabSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="#00E5FF" />
+                        <Setter Property="TextColor" Value="#0F0F12" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button
+                Grid.Column="2"
+                Text="Shorts"
+                Command="{Binding SelectShortsTabCommand}"
+                BackgroundColor="#1A1A24"
+                TextColor="#94A3B8"
+                FontAttributes="Bold"
+                FontSize="13"
+                CornerRadius="16"
+                HeightRequest="38">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsShortsTabSelected}" Value="True">
+                        <Setter Property="BackgroundColor" Value="#00E5FF" />
+                        <Setter Property="TextColor" Value="#0F0F12" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- Row 3: Active Tab Content -->
+        <Grid Grid.Row="3" Padding="14,0,14,12">
+
+            <!-- TAB 1: PLAYLISTS -->
+            <Grid IsVisible="{Binding IsPlaylistsTabSelected}">
+
+                <!-- Playlist Grid/List -->
+                <CollectionView
+                    IsVisible="{Binding IsPlaylistListVisible}"
+                    ItemsSource="{Binding Playlists}"
+                    ItemSizingStrategy="MeasureFirstItem"
+                    SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.EmptyView>
+                        <Label
+                            Text="{Binding StatusMessage}"
+                            TextColor="#94A3B8"
+                            FontSize="13"
+                            Margin="16,28"
+                            HorizontalTextAlignment="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:StudyPlaylistItem">
+                            <Border
+                                Padding="10"
+                                StrokeShape="RoundRectangle 12"
+                                Stroke="#272730"
+                                BackgroundColor="#1A1A24">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={x:Reference ChannelHubRootPage}, Path=BindingContext.OpenPlaylistCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="136,*" ColumnSpacing="12">
+                                    <Grid Grid.Column="0" WidthRequest="136" HeightRequest="76">
+                                        <Border StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#0F0F12">
+                                            <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="136" HeightRequest="76" />
+                                        </Border>
+                                        <Border
+                                            HorizontalOptions="End"
+                                            VerticalOptions="End"
+                                            Margin="4"
+                                            Padding="6,2"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 4"
+                                            BackgroundColor="#DD000000">
+                                            <Label Text="{Binding VideoCountDisplay}" TextColor="#00E5FF" FontSize="10" FontAttributes="Bold" />
+                                        </Border>
+                                    </Grid>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <Label
+                                            Text="{Binding Title}"
+                                            TextColor="#FFFFFF"
+                                            FontAttributes="Bold"
+                                            FontSize="14"
+                                            MaxLines="2"
+                                            LineBreakMode="TailTruncation" />
+                                        <Label
+                                            Text="Tap to view study lectures in order →"
+                                            TextColor="#94A3B8"
+                                            FontSize="11" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Selected Playlist Drill-Down View -->
+                <Grid IsVisible="{Binding HasSelectedPlaylist}" RowDefinitions="Auto,*" RowSpacing="10">
+                    <Border
+                        Grid.Row="0"
+                        Padding="10"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#272730"
+                        BackgroundColor="#1A1A24">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button
+                                Grid.Column="0"
+                                Text="← Playlists"
+                                Command="{Binding CloseSelectedPlaylistCommand}"
+                                BackgroundColor="#272730"
+                                TextColor="#FFFFFF"
+                                FontSize="11"
+                                CornerRadius="10"
+                                HeightRequest="32"
+                                Padding="10,0" />
+
+                            <Label
+                                Grid.Column="1"
+                                Text="{Binding SelectedPlaylist.Title}"
+                                TextColor="#FFFFFF"
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                MaxLines="1"
+                                LineBreakMode="TailTruncation"
+                                VerticalOptions="Center" />
+
+                            <Button
+                                Grid.Column="2"
+                                Text="▶ Play All"
+                                Command="{Binding PlayAllSelectedPlaylistCommand}"
+                                BackgroundColor="#00E5FF"
+                                TextColor="#0F0F12"
+                                FontAttributes="Bold"
+                                FontSize="11"
+                                CornerRadius="14"
+                                HeightRequest="32"
+                                Padding="12,0" />
+                        </Grid>
+                    </Border>
+
+                    <CollectionView
+                        Grid.Row="1"
+                        ItemsSource="{Binding SelectedPlaylistVideos}"
+                        ItemSizingStrategy="MeasureFirstItem"
+                        SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:StudyVideoItem">
+                                <Border
+                                    Padding="8"
+                                    StrokeShape="RoundRectangle 10"
+                                    Stroke="#272730"
+                                    BackgroundColor="#1A1A24">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={x:Reference ChannelHubRootPage}, Path=BindingContext.PlayPlaylistVideoCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+
+                                    <Grid ColumnDefinitions="120,*" ColumnSpacing="10">
+                                        <Grid Grid.Column="0" WidthRequest="120" HeightRequest="68">
+                                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                                                <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="120" HeightRequest="68" />
+                                            </Border>
+                                            <Border
+                                                HorizontalOptions="End"
+                                                VerticalOptions="End"
+                                                Margin="3"
+                                                Padding="4,1"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 4"
+                                                BackgroundColor="#DD000000">
+                                                <Label Text="{Binding DurationDisplay}" TextColor="#FFFFFF" FontSize="10" FontAttributes="Bold" />
+                                            </Border>
+                                        </Grid>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                            <Label
+                                                Text="{Binding Title}"
+                                                TextColor="#FFFFFF"
+                                                FontAttributes="Bold"
+                                                FontSize="13"
+                                                MaxLines="2"
+                                                LineBreakMode="TailTruncation" />
+                                            <Label
+                                                Text="{Binding DurationDisplay}"
+                                                TextColor="#00E5FF"
+                                                FontSize="11" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Grid>
+
+            <!-- TAB 2: CHRONOLOGICAL VIDEOS (Infinite Scroll Pagination) -->
+            <Grid IsVisible="{Binding IsVideosTabSelected}" RowDefinitions="*,Auto">
+                <CollectionView
+                    Grid.Row="0"
+                    ItemsSource="{Binding Videos}"
+                    ItemSizingStrategy="MeasureFirstItem"
+                    RemainingItemsThreshold="4"
+                    RemainingItemsThresholdReachedCommand="{Binding LoadMoreVideosCommand}"
+                    SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.EmptyView>
+                        <Label
+                            Text="Loading chronological channel uploads..."
+                            TextColor="#94A3B8"
+                            FontSize="13"
+                            Margin="16,28"
+                            HorizontalTextAlignment="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:StudyVideoItem">
+                            <Border
+                                Padding="8"
+                                StrokeShape="RoundRectangle 10"
+                                Stroke="#272730"
+                                BackgroundColor="#1A1A24">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={x:Reference ChannelHubRootPage}, Path=BindingContext.PlayChannelVideoCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="136,*" ColumnSpacing="12">
+                                    <Grid Grid.Column="0" WidthRequest="136" HeightRequest="76">
+                                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                                            <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="136" HeightRequest="76" />
+                                        </Border>
+                                        <Border
+                                            HorizontalOptions="End"
+                                            VerticalOptions="End"
+                                            Margin="4"
+                                            Padding="5,1"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 4"
+                                            BackgroundColor="#DD000000">
+                                            <Label Text="{Binding DurationDisplay}" TextColor="#FFFFFF" FontSize="10" FontAttributes="Bold" />
+                                        </Border>
+                                    </Grid>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <Label
+                                            Text="{Binding Title}"
+                                            TextColor="#FFFFFF"
+                                            FontAttributes="Bold"
+                                            FontSize="14"
+                                            MaxLines="2"
+                                            LineBreakMode="TailTruncation" />
+                                        <Label
+                                            Text="{Binding SubtitleDisplay}"
+                                            TextColor="#94A3B8"
+                                            FontSize="12"
+                                            LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <ActivityIndicator
+                    Grid.Row="1"
+                    IsRunning="{Binding IsLoadingMoreVideos}"
+                    IsVisible="{Binding IsLoadingMoreVideos}"
+                    Color="#00E5FF"
+                    HeightRequest="24"
+                    Margin="0,6" />
+            </Grid>
+
+            <!-- TAB 3: SHORTS (9:16 Vertical Cards) -->
+            <CollectionView
+                IsVisible="{Binding IsShortsTabSelected}"
+                ItemsSource="{Binding Shorts}"
+                SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="10" VerticalItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label
+                        Text="No short-form clips detected on this channel yet."
+                        TextColor="#94A3B8"
+                        FontSize="13"
+                        Margin="16,28"
+                        HorizontalTextAlignment="Center" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:StudyVideoItem">
+                        <Border
+                            StrokeShape="RoundRectangle 12"
+                            Stroke="#272730"
+                            BackgroundColor="#1A1A24"
+                            Padding="0"
+                            HeightRequest="270">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={x:Reference ChannelHubRootPage}, Path=BindingContext.PlayShortCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid>
+                                <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" />
+                                <BoxView
+                                    VerticalOptions="End"
+                                    HeightRequest="76"
+                                    BackgroundColor="#AA000000"
+                                    InputTransparent="True" />
+                                <VerticalStackLayout
+                                    VerticalOptions="End"
+                                    Padding="8"
+                                    Spacing="2"
+                                    InputTransparent="True">
+                                    <Label
+                                        Text="{Binding Title}"
+                                        TextColor="#FFFFFF"
+                                        FontAttributes="Bold"
+                                        FontSize="12"
+                                        MaxLines="2"
+                                        LineBreakMode="TailTruncation" />
+                                    <Label
+                                        Text="{Binding DurationDisplay}"
+                                        TextColor="#00E5FF"
+                                        FontSize="10"
+                                        FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
+    </Grid>
+</ContentPage>

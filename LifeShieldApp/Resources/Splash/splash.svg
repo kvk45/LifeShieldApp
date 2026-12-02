@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="splashShieldBorder" x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="#00E5FF" />
+            <stop offset="55%" stop-color="#06B6D4" />
+            <stop offset="100%" stop-color="#10B981" />
+        </linearGradient>
+        <linearGradient id="splashShieldFill" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#132245" />
+            <stop offset="100%" stop-color="#0A1124" />
+        </linearGradient>
+        <linearGradient id="splashAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00E5FF" />
+            <stop offset="100%" stop-color="#10B981" />
+        </linearGradient>
+    </defs>
+
+    <!-- Center LifeShield Emblem -->
+    <path d="M 228 56
+             L 322 94
+             V 174
+             C 322 234 280 278 228 298
+             C 176 278 134 234 134 174
+             V 94
+             Z"
+          fill="url(#splashShieldFill)"
+          stroke="url(#splashShieldBorder)"
+          stroke-width="10"
+          stroke-linejoin="round" />
+
+    <!-- Academic Cap / Crest -->
+    <path d="M 228 98 L 256 109 L 228 120 L 200 109 Z" fill="url(#splashAccent)" />
+
+    <!-- Open Study Book -->
+    <path d="M 168 132
+             C 188 125 208 129 224 139
+             V 185
+             C 208 175 188 173 168 178
+             Z"
+          fill="#F8FAFC" />
+    <path d="M 288 132
+             C 268 125 248 129 232 139
+             V 185
+             C 248 175 268 173 288 178
+             Z"
+          fill="#CBD5E1" />
+    <rect x="225.5" y="138" width="5" height="48" rx="2.5" fill="#00E5FF" />
+
+    <!-- Media Play Indicator -->
+    <path d="M 213 204 L 252 227 L 213 250 Z" fill="url(#splashAccent)" />
+
+    <!-- Vector Typography: LIFE (White) + SHIELD (Cyan) -->
+    <g fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 94 330 V 366 H 112" stroke="#F8FAFC" />
+        <path d="M 124 330 V 366" stroke="#F8FAFC" />
+        <path d="M 154 330 H 138 V 366 M 138 348 H 151" stroke="#F8FAFC" />
+        <path d="M 184 330 H 168 V 366 H 184 M 168 348 H 181" stroke="#F8FAFC" />
+
+        <path d="M 215 335 C 215 331 210 330 205 330 C 199 330 196 333 196 338 C 196 344 202 346 207 348 C 213 350 216 352 216 358 C 216 363 211 366 205 366 C 199 366 196 363 195 360" stroke="#00E5FF" />
+        <path d="M 230 330 V 366 M 248 330 V 366 M 230 348 H 248" stroke="#00E5FF" />
+        <path d="M 262 330 V 366" stroke="#00E5FF" />
+        <path d="M 294 330 H 278 V 366 H 294 M 278 348 H 291" stroke="#00E5FF" />
+        <path d="M 308 330 V 366 H 326" stroke="#00E5FF" />
+        <path d="M 338 330 V 366 H 349 C 357 366 362 359 362 348 C 362 337 357 330 349 330 Z" stroke="#00E5FF" />
+    </g>
+</svg>

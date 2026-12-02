@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="shieldBorder" x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="#00E5FF" />
+            <stop offset="55%" stop-color="#06B6D4" />
+            <stop offset="100%" stop-color="#10B981" />
+        </linearGradient>
+        <linearGradient id="shieldFill" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#132245" />
+            <stop offset="100%" stop-color="#0A1124" />
+        </linearGradient>
+        <linearGradient id="playAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00E5FF" />
+            <stop offset="100%" stop-color="#10B981" />
+        </linearGradient>
+    </defs>
+
+    <!-- Outer Protective Shield -->
+    <path d="M 228 92
+             L 334 134
+             V 226
+             C 334 294 286 346 228 368
+             C 170 346 122 294 122 226
+             V 134
+             Z"
+          fill="url(#shieldFill)"
+          stroke="url(#shieldBorder)"
+          stroke-width="12"
+          stroke-linejoin="round" />
+
+    <!-- Subtle Inner Rim -->
+    <path d="M 228 110
+             L 318 146
+             V 224
+             C 318 282 276 328 228 348
+             C 180 328 138 282 138 224
+             V 146
+             Z"
+          fill="none"
+          stroke="#00E5FF"
+          stroke-opacity="0.22"
+          stroke-width="3"
+          stroke-linejoin="round" />
+
+    <!-- Open Study Book Silhouette -->
+    <path d="M 160 178
+             C 182 170 206 174 224 186
+             V 238
+             C 206 226 182 224 160 230
+             Z"
+          fill="#F8FAFC" />
+    <path d="M 296 178
+             C 274 170 250 174 232 186
+             V 238
+             C 250 226 274 224 296 230
+             Z"
+          fill="#E2E8F0" />
+    <rect x="225" y="184" width="6" height="56" rx="3" fill="#00E5FF" />
+
+    <!-- Study Bookmark / Graduation Accent -->
+    <path d="M 228 140 L 258 152 L 228 164 L 198 152 Z" fill="url(#playAccent)" />
+
+    <!-- Sleek Media Play Indicator -->
+    <path d="M 212 260
+             L 256 286
+             L 212 312
+             Z"
+          fill="url(#playAccent)"
+          stroke="#0B132B"
+          stroke-width="3"
+          stroke-linejoin="round" />
+</svg>

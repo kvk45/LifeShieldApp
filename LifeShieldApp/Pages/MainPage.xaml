@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dnsModels="clr-namespace:LifeShieldApp.Models.Dns"
+    xmlns:dnsServices="clr-namespace:LifeShieldApp.Services.Dns"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="DnsRootPage"
+    Title="DNS Shield"
+    x:DataType="vm:DnsShieldViewModel"
+    BackgroundColor="#0F0F12">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,14" Spacing="14">
+
+            <!-- Shield Power Status Hero with Glowing Status Ring -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 18"
+                Stroke="#272730"
+                BackgroundColor="#18181D">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+
+                    <!-- Outer Glow Ring + Interactive Core Toggle -->
+                    <Border
+                        HeightRequest="148"
+                        WidthRequest="148"
+                        StrokeShape="RoundRectangle 74"
+                        Stroke="{Binding ShieldRingColor}"
+                        StrokeThickness="4"
+                        BackgroundColor="{Binding ShieldGlowColor}"
+                        HorizontalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleShieldCommand}" />
+                        </Border.GestureRecognizers>
+
+                        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="4">
+                            <Label
+                                Text="{Binding ShieldStatusHeadline}"
+                                TextColor="{Binding ShieldRingColor}"
+                                FontAttributes="Bold"
+                                FontSize="13"
+                                HorizontalTextAlignment="Center" />
+                            <Label
+                                Text="{Binding ActiveRuleCount, StringFormat='{0:N0} Rules'}"
+                                TextColor="#E2E8F0"
+                                FontSize="12"
+                                HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Button
+                        Text="{Binding ShieldButtonText}"
+                        Command="{Binding ToggleShieldCommand}"
+                        BackgroundColor="{Binding ShieldRingColor}"
+                        TextColor="#0F0F12"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        Padding="22,10"
+                        HorizontalOptions="Center" />
+
+                    <Label
+                        Text="{Binding PlatformStatusDetail}"
+                        TextColor="#94A3B8"
+                        FontSize="12"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Status / Diagnostic Banner -->
+            <Border
+                IsVisible="{Binding HasBanner}"
+                Padding="12,8"
+                StrokeShape="RoundRectangle 10"
+                Stroke="#1E3A5F"
+                BackgroundColor="#122136">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label
+                        Grid.Column="0"
+                        Text="{Binding StatusBanner}"
+                        TextColor="#93C5FD"
+                        FontSize="12"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="1"
+                        Text="OK"
+                        Command="{Binding DismissBannerCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#93C5FD"
+                        FontSize="11"
+                        Padding="6,2"
+                        MinimumHeightRequest="28" />
+                </Grid>
+            </Border>
+
+            <!-- Live Analytical Dashboard Tiles -->
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Grid.Row="0" Grid.Column="0" Padding="14" StrokeShape="RoundRectangle 14" Stroke="#272730" BackgroundColor="#18181D">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Queries Checked" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding TotalQueries, StringFormat='{0:N0}'}" TextColor="#F8FAFC" FontSize="22" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Padding="14" StrokeShape="RoundRectangle 14" Stroke="#272730" BackgroundColor="#18181D">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Ads Blocked" TextColor="#94A3B8" FontSize="12" />
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="End">
+                            <Label Text="{Binding BlockedQueries, StringFormat='{0:N0}'}" TextColor="#06B6D4" FontSize="22" FontAttributes="Bold" />
+                            <Label Text="{Binding BlockRatePercent, StringFormat='({0:0.0}%)'}" TextColor="#22D3EE" FontSize="12" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Padding="14" StrokeShape="RoundRectangle 14" Stroke="#272730" BackgroundColor="#18181D">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Data Saved" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding DataSavedMb, StringFormat='{0:0.00} MB'}" TextColor="#10B981" FontSize="20" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Padding="14" StrokeShape="RoundRectangle 14" Stroke="#272730" BackgroundColor="#18181D">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="DNS Cache Hits" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding CacheHitRatePercent, StringFormat='{0:0.0}%'}" TextColor="#A78BFA" FontSize="20" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Action Strip -->
+            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                <Button
+                    Grid.Column="0"
+                    Text="Update Lists"
+                    Command="{Binding UpdateFilterListsCommand}"
+                    BackgroundColor="#1E293B"
+                    TextColor="#E2E8F0"
+                    FontSize="12" />
+                <Button
+                    Grid.Column="1"
+                    Text="Run Self-Test"
+                    Command="{Binding RunSelfTestCommand}"
+                    BackgroundColor="#1E293B"
+                    TextColor="#06B6D4"
+                    FontSize="12" />
+                <Button
+                    Grid.Column="2"
+                    Text="Rules"
+                    Command="{Binding ToggleRuleSectionCommand}"
+                    BackgroundColor="#1E293B"
+                    TextColor="#E2E8F0"
+                    FontSize="12" />
+            </Grid>
+
+            <!-- Rule & Feed Management -->
+            <Border
+                IsVisible="{Binding IsRuleSectionVisible}"
+                Padding="14"
+                StrokeShape="RoundRectangle 14"
+                Stroke="#272730"
+                BackgroundColor="#18181D">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Custom Domain Rules &amp; Feeds" TextColor="#F8FAFC" FontAttributes="Bold" FontSize="15" />
+
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                        <Entry
+                            Grid.Column="0"
+                            Placeholder="ads.example.com"
+                            PlaceholderColor="#64748B"
+                            TextColor="#F8FAFC"
+                            BackgroundColor="#0F0F12"
+                            Text="{Binding NewRuleDomain, Mode=TwoWay}" />
+                        <Button
+                            Grid.Column="1"
+                            Text="{Binding RuleModeButtonText}"
+                            Command="{Binding ToggleNewRuleModeCommand}"
+                            BackgroundColor="#27273A"
+                            TextColor="#E2E8F0"
+                            FontSize="11"
+                            Padding="10,6" />
+                        <Button
+                            Grid.Column="2"
+                            Text="Add"
+                            Command="{Binding AddCustomRuleCommand}"
+                            BackgroundColor="#06B6D4"
+                            TextColor="#0F0F12"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            Padding="12,6" />
+                    </Grid>
+
+                    <!-- Feed Summary -->
+                    <CollectionView ItemsSource="{Binding Feeds}" HeightRequest="96" SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="4" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dnsModels:BlocklistFeed">
+                                <Grid ColumnDefinitions="*,Auto" Padding="4,2">
+                                    <Label Grid.Column="0" Text="{Binding Name}" TextColor="#CBD5E1" FontSize="12" LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="1" Text="{Binding LastStatus}" TextColor="#06B6D4" FontSize="11" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Active Custom/Seeded Rules -->
+                    <CollectionView ItemsSource="{Binding Rules}" HeightRequest="140" SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="4" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dnsModels:BlocklistRule">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Padding="2">
+                                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                        <Label Text="{Binding Domain}" TextColor="#F8FAFC" FontSize="12" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding SourceName}" TextColor="#64748B" FontSize="10" />
+                                    </VerticalStackLayout>
+                                    <Button
+                                        Grid.Column="1"
+                                        Text="{Binding RuleType}"
+                                        Command="{Binding Source={x:Reference DnsRootPage}, Path=BindingContext.ToggleRuleEnabledCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#272730"
+                                        TextColor="#E2E8F0"
+                                        FontSize="10"
+                                        Padding="8,2"
+                                        MinimumHeightRequest="28" />
+                                    <Button
+                                        Grid.Column="2"
+                                        Text="Del"
+                                        Command="{Binding Source={x:Reference DnsRootPage}, Path=BindingContext.DeleteRuleCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#7F1D1D"
+                                        TextColor="White"
+                                        FontSize="10"
+                                        Padding="8,2"
+                                        MinimumHeightRequest="28" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Live DNS Query Stream Log -->
+            <Border
+                Padding="14"
+                StrokeShape="RoundRectangle 14"
+                Stroke="#272730"
+                BackgroundColor="#18181D">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="Live DNS Query Stream" TextColor="#F8FAFC" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Clear"
+                            Command="{Binding ResetStatisticsCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#94A3B8"
+                            FontSize="11"
+                            Padding="6,2"
+                            MinimumHeightRequest="28" />
+                    </Grid>
+
+                    <CollectionView ItemsSource="{Binding RecentQueries}" HeightRequest="220" SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="6" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Label
+                                Text="Activate the DNS Shield or tap 'Run Self-Test' to inspect real-time DNS queries."
+                                TextColor="#64748B"
+                                FontSize="12"
+                                Margin="0,12" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dnsServices:DnsQueryTelemetryEvent">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Padding="4,2">
+                                    <Label Grid.Column="0" Text="{Binding TimeDisplay}" TextColor="#64748B" FontSize="11" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Domain}" TextColor="#E2E8F0" FontSize="12" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Reason}" TextColor="#64748B" FontSize="10" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                    <Label
+                                        Grid.Column="2"
+                                        Text="{Binding Action}"
+                                        TextColor="#10B981"
+                                        FontAttributes="Bold"
+                                        FontSize="11"
+                                        VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Action}" Value="Blocked">
+                                                <Setter Property="TextColor" Value="#EF4444" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Action}" Value="Cached">
+                                                <Setter Property="TextColor" Value="#A78BFA" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Monitors foreground app switches when Parental Shield is active to lock Play Store, package installers, social media, and browsers behind Biometric or Master PIN verification.</string>
+</resources>

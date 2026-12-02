@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.StudyDownloadQualityPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="QualityRootPage"
+    Title="{Binding HeaderTitle}"
+    Shell.NavBarIsVisible="False"
+    x:DataType="vm:StudyDownloadQualityViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10" Padding="14,12,14,0">
+
+        <!-- Row 0: Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Button
+                Grid.Column="0"
+                Text="←"
+                Command="{Binding GoBackCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#272730"
+                BorderWidth="1"
+                TextColor="#FFFFFF"
+                FontSize="18"
+                WidthRequest="42"
+                HeightRequest="40"
+                CornerRadius="12"
+                Padding="0" />
+
+            <Label
+                Grid.Column="1"
+                Text="{Binding HeaderTitle}"
+                TextColor="#FFFFFF"
+                FontSize="18"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+            <Button
+                Grid.Column="2"
+                Text="Library"
+                Command="{Binding OpenDownloadsCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#00E5FF"
+                BorderWidth="1"
+                TextColor="#00E5FF"
+                FontSize="12"
+                CornerRadius="16"
+                Padding="12,6"
+                HeightRequest="36" />
+        </Grid>
+
+        <!-- Row 1: Lecture Preview -->
+        <Border
+            Grid.Row="1"
+            Padding="10"
+            StrokeShape="RoundRectangle 12"
+            Stroke="#272730"
+            BackgroundColor="#1A1A24">
+            <Grid ColumnDefinitions="112,*" ColumnSpacing="10">
+                <Border Grid.Column="0" WidthRequest="112" HeightRequest="64" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                    <Image Source="{Binding Video.ThumbnailUrl}" Aspect="AspectFill" WidthRequest="112" HeightRequest="64" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                    <Label Text="{Binding Video.Title}" TextColor="#FFFFFF" FontAttributes="Bold" FontSize="14" MaxLines="2" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Video.ChannelName}" TextColor="#00E5FF" FontSize="12" LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Destination Folder Picker & Privacy Mode Indicator -->
+        <Border
+            Grid.Row="2"
+            Padding="12"
+            StrokeShape="RoundRectangle 12"
+            Stroke="#272730"
+            BackgroundColor="#1A1A24">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="Destination Folder" TextColor="#94A3B8" FontSize="11" />
+                        <Picker
+                            Title="Select Folder"
+                            ItemsSource="{Binding FolderNames}"
+                            SelectedItem="{Binding SelectedFolderName, Mode=TwoWay}"
+                            TextColor="#FFFFFF"
+                            TitleColor="#64748B"
+                            BackgroundColor="#0F0F12" />
+                    </VerticalStackLayout>
+
+                    <Button
+                        Grid.Column="1"
+                        Text="+ Folder"
+                        Command="{Binding CreateFolderCommand}"
+                        BackgroundColor="#00E5FF"
+                        TextColor="#0F0F12"
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        CornerRadius="10"
+                        Padding="12,6"
+                        VerticalOptions="End" />
+                </Grid>
+
+                <Border Padding="8,4" StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#0F0F12">
+                    <Label Text="{Binding PrivacyModeLabel}" TextColor="#00E5FF" FontSize="11" HorizontalTextAlignment="Center" />
+                </Border>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Row 3: Status / Progress / Error -->
+        <VerticalStackLayout Grid.Row="3" Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="{Binding StatusMessage}" TextColor="#94A3B8" FontSize="12" VerticalOptions="Center" />
+                <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsLoadingOptions}" IsVisible="{Binding IsLoadingOptions}" Color="#00E5FF" HeightRequest="18" WidthRequest="18" />
+            </Grid>
+
+            <Border
+                IsVisible="{Binding IsDownloading}"
+                Padding="12"
+                StrokeShape="RoundRectangle 10"
+                Stroke="#00E5FF"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Downloading..." TextColor="#FFFFFF" FontAttributes="Bold" FontSize="13" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding ProgressPercentText}" TextColor="#00E5FF" FontAttributes="Bold" FontSize="13" VerticalOptions="Center" />
+                        <Button Grid.Column="2" Text="Cancel" Command="{Binding CancelDownloadCommand}" BackgroundColor="#7F1D1D" TextColor="#FFFFFF" FontSize="11" Padding="10,4" MinimumHeightRequest="28" />
+                    </Grid>
+                    <ProgressBar Progress="{Binding DownloadProgress}" ProgressColor="#00E5FF" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border IsVisible="{Binding HasError}" Padding="10,6" StrokeShape="RoundRectangle 8" BackgroundColor="#2A1215" Stroke="#7F1D1D">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="{Binding ErrorBanner}" TextColor="#FCA5A5" FontSize="12" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="OK" Command="{Binding DismissErrorCommand}" BackgroundColor="Transparent" TextColor="#FCA5A5" FontSize="11" Padding="6,2" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Row 4: Dynamic Stream Quality Cards -->
+        <CollectionView
+            Grid.Row="4"
+            ItemsSource="{Binding QualityOptions}"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:StreamQualityOption">
+                    <Border
+                        Padding="14,12"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#272730"
+                        BackgroundColor="#1A1A24">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={x:Reference QualityRootPage}, Path=BindingContext.DownloadQualityCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3" VerticalOptions="Center">
+                                <Label Text="{Binding Label}" TextColor="#FFFFFF" FontAttributes="Bold" FontSize="15" />
+                                <Label Text="{Binding FormatAndSizeDisplay}" TextColor="#94A3B8" FontSize="12" />
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="1"
+                                Text="Download"
+                                Command="{Binding Source={x:Reference QualityRootPage}, Path=BindingContext.DownloadQualityCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="#00E5FF"
+                                TextColor="#0F0F12"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                CornerRadius="16"
+                                Padding="14,6"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

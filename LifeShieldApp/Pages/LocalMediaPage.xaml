@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.LocalMediaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    xmlns:sharing="clr-namespace:LifeShieldApp.Services.Sharing"
+    xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+    x:Name="LocalMediaRootPage"
+    Title="Local &amp; P2P"
+    x:DataType="vm:LocalMediaViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10" Padding="12">
+
+        <!-- Row 0: Header + Action Buttons -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+            <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                <Label
+                    Text="Local Media &amp; Wi-Fi Share"
+                    TextColor="#FFFFFF"
+                    FontSize="17"
+                    FontAttributes="Bold"
+                    LineBreakMode="TailTruncation" />
+                <Label
+                    Text="{Binding SelectedCount, StringFormat='{0} file(s) selected'}"
+                    TextColor="#00E5FF"
+                    FontSize="11" />
+            </VerticalStackLayout>
+
+            <Button
+                Grid.Column="1"
+                Text="Scan"
+                Command="{Binding ScanDeviceMediaCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#272730"
+                BorderWidth="1"
+                TextColor="#FFFFFF"
+                FontSize="11"
+                CornerRadius="12"
+                HeightRequest="34"
+                Padding="10,0" />
+
+            <Button
+                Grid.Column="2"
+                Text="+ Pick"
+                Command="{Binding PickExtraFilesCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#00E5FF"
+                BorderWidth="1"
+                TextColor="#00E5FF"
+                FontSize="11"
+                CornerRadius="12"
+                HeightRequest="34"
+                Padding="10,0" />
+
+            <Button
+                Grid.Column="3"
+                Text="All"
+                Command="{Binding ToggleSelectAllCommand}"
+                BackgroundColor="#272730"
+                TextColor="#FFFFFF"
+                FontSize="11"
+                CornerRadius="12"
+                HeightRequest="34"
+                Padding="10,0" />
+        </Grid>
+
+        <!-- Row 1: Primary P2P Mode Triggers + Status -->
+        <VerticalStackLayout Grid.Row="1" Spacing="6">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button
+                    Grid.Column="0"
+                    Text="Share Selected (QR / LAN)"
+                    Command="{Binding StartShareSelectedCommand}"
+                    BackgroundColor="#00E5FF"
+                    TextColor="#0F0F12"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    CornerRadius="12"
+                    HeightRequest="40" />
+
+                <Button
+                    Grid.Column="1"
+                    Text="Receive Nearby / QR"
+                    Command="{Binding OpenReceiveModeCommand}"
+                    BackgroundColor="#6366F1"
+                    TextColor="#FFFFFF"
+                    FontAttributes="Bold"
+                    FontSize="12"
+                    CornerRadius="12"
+                    HeightRequest="40" />
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+                <Button
+                    Grid.Column="0"
+                    Text="All"
+                    Command="{Binding SelectFilterCommand}"
+                    CommandParameter="All"
+                    BackgroundColor="#1A1A24"
+                    BorderColor="#272730"
+                    BorderWidth="1"
+                    TextColor="#94A3B8"
+                    FontSize="11"
+                    FontAttributes="Bold"
+                    CornerRadius="14"
+                    HeightRequest="32"
+                    Padding="12,0">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsAllFilterSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="#00E5FF" />
+                            <Setter Property="TextColor" Value="#0F0F12" />
+                            <Setter Property="BorderColor" Value="#00E5FF" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <Button
+                    Grid.Column="1"
+                    Text="Video (MP4)"
+                    Command="{Binding SelectFilterCommand}"
+                    CommandParameter="Video"
+                    BackgroundColor="#1A1A24"
+                    BorderColor="#272730"
+                    BorderWidth="1"
+                    TextColor="#94A3B8"
+                    FontSize="11"
+                    FontAttributes="Bold"
+                    CornerRadius="14"
+                    HeightRequest="32"
+                    Padding="12,0">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsVideoFilterSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="#00E5FF" />
+                            <Setter Property="TextColor" Value="#0F0F12" />
+                            <Setter Property="BorderColor" Value="#00E5FF" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <Button
+                    Grid.Column="2"
+                    Text="Audio (MP3)"
+                    Command="{Binding SelectFilterCommand}"
+                    CommandParameter="Audio"
+                    BackgroundColor="#1A1A24"
+                    BorderColor="#272730"
+                    BorderWidth="1"
+                    TextColor="#94A3B8"
+                    FontSize="11"
+                    FontAttributes="Bold"
+                    CornerRadius="14"
+                    HeightRequest="32"
+                    Padding="12,0">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsAudioFilterSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="#00E5FF" />
+                            <Setter Property="TextColor" Value="#0F0F12" />
+                            <Setter Property="BorderColor" Value="#00E5FF" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <BoxView Grid.Column="3" BackgroundColor="Transparent" />
+
+                <Button
+                    Grid.Column="4"
+                    Text="▶ Loop Queue"
+                    Command="{Binding PlayFilteredQueueCommand}"
+                    BackgroundColor="#10B981"
+                    TextColor="#0F0F12"
+                    FontAttributes="Bold"
+                    FontSize="11"
+                    CornerRadius="14"
+                    HeightRequest="32"
+                    Padding="12,0" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto">
+                <Label
+                    Grid.Column="0"
+                    Text="{Binding StatusMessage}"
+                    TextColor="#94A3B8"
+                    FontSize="11"
+                    LineBreakMode="WordWrap"
+                    VerticalOptions="Center" />
+                <ActivityIndicator
+                    Grid.Column="1"
+                    IsRunning="{Binding IsScanningFiles}"
+                    IsVisible="{Binding IsScanningFiles}"
+                    Color="#00E5FF"
+                    HeightRequest="18"
+                    WidthRequest="18" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Row 2: Active Sender QR + UDP LAN Panel OR Active Receiver Discovery Panel -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+
+            <!-- Mode A/B SENDER PANEL -->
+            <Border
+                IsVisible="{Binding IsSharingActive}"
+                Padding="12"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#00E5FF"
+                BackgroundColor="#1A1A24">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border
+                        Grid.Column="0"
+                        BackgroundColor="#FFFFFF"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="6"
+                        WidthRequest="140"
+                        HeightRequest="140"
+                        VerticalOptions="Center">
+                        <Image Source="{Binding QrCodeImage}" Aspect="AspectFit" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                        <Label
+                            Text="Wi-Fi HTTP Server &amp; LAN Beacon Active"
+                            TextColor="#00E5FF"
+                            FontAttributes="Bold"
+                            FontSize="13" />
+                        <Label
+                            Text="{Binding ShareSummaryText}"
+                            TextColor="#E2E8F0"
+                            FontSize="11"
+                            LineBreakMode="WordWrap" />
+                        <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                            <Button
+                                Text="Copy Token"
+                                Command="{Binding CopySharePayloadCommand}"
+                                BackgroundColor="#272730"
+                                TextColor="#FFFFFF"
+                                FontSize="11"
+                                CornerRadius="10"
+                                HeightRequest="34"
+                                Padding="12,0" />
+                            <Button
+                                Text="Stop Share"
+                                Command="{Binding StopSharingCommand}"
+                                BackgroundColor="#EF4444"
+                                TextColor="#FFFFFF"
+                                FontAttributes="Bold"
+                                FontSize="11"
+                                CornerRadius="10"
+                                HeightRequest="34"
+                                Padding="12,0" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Mode A/B RECEIVER PANEL -->
+            <Border
+                IsVisible="{Binding IsReceivePanelVisible}"
+                Padding="12"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#6366F1"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label
+                            Grid.Column="0"
+                            Text="Zero-Camera Nearby Peers (UDP 45454)"
+                            TextColor="#FFFFFF"
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Toggle QR Camera"
+                            Command="{Binding ToggleQrCameraCommand}"
+                            BackgroundColor="#272730"
+                            TextColor="#00E5FF"
+                            FontSize="11"
+                            CornerRadius="10"
+                            HeightRequest="32"
+                            Padding="10,0" />
+                    </Grid>
+
+                    <!-- Discovered Peers -->
+                    <CollectionView
+                        ItemsSource="{Binding DiscoveredPeers}"
+                        HeightRequest="110"
+                        SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label
+                                Text="Searching LAN for LifeShield senders (UDP 45454)..."
+                                TextColor="#94A3B8"
+                                FontSize="11"
+                                HorizontalTextAlignment="Center"
+                                VerticalTextAlignment="Center" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="sharing:PeerDiscoveryDevice">
+                                <Border
+                                    Margin="0,3"
+                                    Padding="8"
+                                    StrokeShape="RoundRectangle 8"
+                                    Stroke="#272730"
+                                    BackgroundColor="#0F0F12">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                            <Label Text="{Binding DeviceName}" TextColor="#FFFFFF" FontAttributes="Bold" FontSize="12" />
+                                            <Label Text="{Binding SubtitleDisplay}" TextColor="#00E5FF" FontSize="11" />
+                                        </VerticalStackLayout>
+                                        <Button
+                                            Grid.Column="1"
+                                            Text="Receive"
+                                            Command="{Binding Source={x:Reference LocalMediaRootPage}, Path=BindingContext.ReceiveFromPeerCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#10B981"
+                                            TextColor="#0F0F12"
+                                            FontAttributes="Bold"
+                                            FontSize="11"
+                                            CornerRadius="8"
+                                            HeightRequest="32"
+                                            Padding="12,0" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Mode A: Camera Barcode Reader (Activated on demand) -->
+                    <Border
+                        IsVisible="{Binding IsQrScannerActive}"
+                        HeightRequest="210"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#00E5FF"
+                        BackgroundColor="#000000">
+                        <zxing:CameraBarcodeReaderView
+                            x:Name="BarcodeReaderView"
+                            IsDetecting="{Binding IsQrScannerActive}"
+                            BarcodesDetected="OnBarcodesDetected" />
+                    </Border>
+
+                    <!-- Manual JSON Token Paste Fallback -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <Entry
+                            Grid.Column="0"
+                            Text="{Binding ManualPayloadInput}"
+                            Placeholder="Or paste Share JSON token here..."
+                            PlaceholderColor="#64748B"
+                            TextColor="#FFFFFF"
+                            BackgroundColor="#0F0F12"
+                            FontSize="11" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Connect"
+                            Command="{Binding ReceiveFromManualPayloadCommand}"
+                            BackgroundColor="#272730"
+                            TextColor="#FFFFFF"
+                            FontSize="11"
+                            CornerRadius="8"
+                            HeightRequest="34"
+                            Padding="12,0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Row 3: On-Device Local Media File List -->
+        <CollectionView
+            Grid.Row="3"
+            ItemsSource="{Binding LocalFiles}"
+            ItemSizingStrategy="MeasureFirstItem"
+            SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label
+                        Text="No local media scanned yet. Tap 'Scan' or '+ Pick' above."
+                        TextColor="#94A3B8"
+                        FontSize="13"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:LocalMediaFileItem">
+                    <Border
+                        Margin="0,3"
+                        Padding="8,6"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#272730"
+                        BackgroundColor="#1A1A24">
+                        <Grid ColumnDefinitions="Auto,48,*,Auto" ColumnSpacing="8">
+                            <CheckBox
+                                Grid.Column="0"
+                                IsChecked="{Binding IsSelected}"
+                                Color="#00E5FF"
+                                VerticalOptions="Center" />
+
+                            <Border
+                                Grid.Column="1"
+                                WidthRequest="48"
+                                HeightRequest="36"
+                                StrokeShape="RoundRectangle 6"
+                                StrokeThickness="0"
+                                BackgroundColor="#0F0F12"
+                                VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding ExtensionBadge}"
+                                    TextColor="#00E5FF"
+                                    FontSize="10"
+                                    FontAttributes="Bold"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding FileName}"
+                                    TextColor="#FFFFFF"
+                                    FontAttributes="Bold"
+                                    FontSize="13"
+                                    MaxLines="1"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding MetadataDisplay}"
+                                    TextColor="#94A3B8"
+                                    FontSize="11"
+                                    MaxLines="1"
+                                    LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="3"
+                                Text="Play"
+                                Command="{Binding Source={x:Reference LocalMediaRootPage}, Path=BindingContext.PlayLocalFileCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="#272730"
+                                TextColor="#FFFFFF"
+                                FontSize="11"
+                                CornerRadius="8"
+                                HeightRequest="32"
+                                Padding="12,0"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Row 4: Active P2P Transfer Progress Footer -->
+        <Border
+            Grid.Row="4"
+            IsVisible="{Binding IsTransferring}"
+            Padding="10"
+            StrokeShape="RoundRectangle 10"
+            Stroke="#10B981"
+            BackgroundColor="#1A1A24">
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label
+                        Grid.Column="0"
+                        Text="{Binding TransferStatusText}"
+                        TextColor="#10B981"
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="1"
+                        Text="Cancel"
+                        Command="{Binding CancelTransferCommand}"
+                        BackgroundColor="#EF4444"
+                        TextColor="#FFFFFF"
+                        FontSize="11"
+                        CornerRadius="8"
+                        HeightRequest="28"
+                        Padding="10,0" />
+                </Grid>
+                <ProgressBar
+                    Progress="{Binding TransferProgress}"
+                    ProgressColor="#10B981"
+                    BackgroundColor="#0F0F12" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.ShareScannerPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    xmlns:sharing="clr-namespace:LifeShieldApp.Services.Sharing"
+    xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+    x:Name="ScannerRootPage"
+    Title="Scan &amp; Connect"
+    Shell.NavBarIsVisible="False"
+    x:DataType="vm:ShareScannerViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" Padding="14,12">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Button
+                Grid.Column="0"
+                Text="←"
+                Command="{Binding GoBackCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#272730"
+                BorderWidth="1"
+                TextColor="#FFFFFF"
+                FontSize="18"
+                WidthRequest="42"
+                HeightRequest="38"
+                CornerRadius="12"
+                Padding="0" />
+            <Label
+                Grid.Column="1"
+                Text="QR &amp; Wi-Fi Direct Scanner"
+                TextColor="#FFFFFF"
+                FontAttributes="Bold"
+                FontSize="16"
+                VerticalOptions="Center" />
+            <Button
+                Grid.Column="2"
+                Text="Camera"
+                Command="{Binding EnableCameraCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#00E5FF"
+                BorderWidth="1"
+                TextColor="#00E5FF"
+                FontSize="12"
+                CornerRadius="14"
+                HeightRequest="36"
+                Padding="12,0" />
+        </Grid>
+
+        <Border
+            Grid.Row="1"
+            HeightRequest="240"
+            StrokeShape="RoundRectangle 12"
+            Stroke="#00E5FF"
+            BackgroundColor="#000000">
+            <Grid>
+                <Label
+                    Text="Tap 'Camera' above to scan QR, or tap a discovered nearby device below."
+                    TextColor="#94A3B8"
+                    FontSize="12"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    HorizontalTextAlignment="Center"
+                    Margin="20" />
+                <zxing:CameraBarcodeReaderView
+                    x:Name="QrCameraView"
+                    IsVisible="{Binding IsCameraActive}"
+                    IsDetecting="{Binding IsCameraActive}"
+                    BarcodesDetected="OnBarcodesDetected" />
+            </Grid>
+        </Border>
+
+        <Border
+            Grid.Row="2"
+            Padding="12"
+            StrokeShape="RoundRectangle 12"
+            Stroke="#272730"
+            BackgroundColor="#1A1A24">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                <Label
+                    Grid.Row="0"
+                    Text="Zero-Camera Nearby Devices (UDP 45454)"
+                    TextColor="#00E5FF"
+                    FontAttributes="Bold"
+                    FontSize="13" />
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding DiscoveredPeers}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label
+                            Text="Listening for nearby LifeShield senders..."
+                            TextColor="#94A3B8"
+                            FontSize="12"
+                            HorizontalTextAlignment="Center"
+                            VerticalTextAlignment="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="sharing:PeerDiscoveryDevice">
+                            <Border Margin="0,3" Padding="10" StrokeShape="RoundRectangle 10" Stroke="#272730" BackgroundColor="#0F0F12">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                        <Label Text="{Binding DeviceName}" TextColor="#FFFFFF" FontAttributes="Bold" FontSize="13" />
+                                        <Label Text="{Binding SubtitleDisplay}" TextColor="#00E5FF" FontSize="11" />
+                                    </VerticalStackLayout>
+                                    <Button
+                                        Grid.Column="1"
+                                        Text="Receive"
+                                        Command="{Binding Source={x:Reference ScannerRootPage}, Path=BindingContext.ConnectToPeerCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#10B981"
+                                        TextColor="#0F0F12"
+                                        FontAttributes="Bold"
+                                        FontSize="12"
+                                        CornerRadius="10"
+                                        HeightRequest="34"
+                                        Padding="14,0" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry
+                        Grid.Column="0"
+                        Text="{Binding ManualPayloadInput}"
+                        Placeholder="Paste Share JSON payload..."
+                        PlaceholderColor="#64748B"
+                        TextColor="#FFFFFF"
+                        BackgroundColor="#0F0F12"
+                        FontSize="12" />
+                    <Button
+                        Grid.Column="1"
+                        Text="Connect"
+                        Command="{Binding ConnectManualPayloadCommand}"
+                        BackgroundColor="#272730"
+                        TextColor="#FFFFFF"
+                        FontSize="12"
+                        CornerRadius="10"
+                        HeightRequest="36"
+                        Padding="12,0" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border
+            Grid.Row="3"
+            Padding="10"
+            StrokeShape="RoundRectangle 10"
+            Stroke="#272730"
+            BackgroundColor="#1A1A24">
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="{Binding TransferStatusText}" TextColor="#E2E8F0" FontSize="12" VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="1"
+                        IsVisible="{Binding IsTransferring}"
+                        Text="Cancel"
+                        Command="{Binding CancelTransferCommand}"
+                        BackgroundColor="#EF4444"
+                        TextColor="#FFFFFF"
+                        FontSize="11"
+                        HeightRequest="28"
+                        Padding="10,0" />
+                </Grid>
+                <ProgressBar
+                    IsVisible="{Binding IsTransferring}"
+                    Progress="{Binding TransferProgress}"
+                    ProgressColor="#10B981"
+                    BackgroundColor="#0F0F12" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

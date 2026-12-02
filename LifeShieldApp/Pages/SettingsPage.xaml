@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    Title="Settings"
+    x:DataType="vm:SettingsViewModel"
+    BackgroundColor="#0F0F12">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,32" Spacing="16" MaximumWidthRequest="860">
+
+            <!-- Header -->
+            <VerticalStackLayout Spacing="4">
+                <Label
+                    Text="Security &amp; Parental Shield"
+                    TextColor="#FFFFFF"
+                    FontSize="24"
+                    FontAttributes="Bold" />
+                <Label
+                    Text="Lock 18+ filters, enforce Family Safe DNS, and manage permissions and account sync."
+                    TextColor="#94A3B8"
+                    FontSize="13" />
+            </VerticalStackLayout>
+
+            <!-- Status Banner -->
+            <Border
+                IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}"
+                Padding="12"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#00E5FF"
+                StrokeThickness="1"
+                BackgroundColor="#122632">
+                <Label
+                    Text="{Binding StatusMessage}"
+                    TextColor="#E2E8F0"
+                    FontSize="13" />
+            </Border>
+
+            <!-- Zero-Ad & Distraction Shield (System-Wide) Master Card -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 16"
+                Stroke="{Binding ZeroAdBorderColor}"
+                StrokeThickness="1.5"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label
+                                Text="{Binding ZeroAdStatusText}"
+                                TextColor="#00E5FF"
+                                FontSize="12"
+                                FontAttributes="Bold" />
+                            <Label
+                                Text="Zero-Ad &amp; Distraction Shield (System-Wide)"
+                                TextColor="#FFFFFF"
+                                FontSize="19"
+                                FontAttributes="Bold" />
+                        </VerticalStackLayout>
+
+                        <Switch
+                            x:Name="ZeroAdVpnSwitch"
+                            Grid.Column="1"
+                            IsToggled="{Binding IsZeroAdVpnActive, Mode=OneWay}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Toggled="OnZeroAdVpnSwitchToggled"
+                            OnColor="#22C55E"
+                            ThumbColor="#FFFFFF"
+                            VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label
+                        Text="Filters all ads, trackers, and 18+ content across all apps on this device."
+                        TextColor="#CBD5E1"
+                        FontSize="13" />
+
+                    <Border
+                        Padding="12,8"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#272730"
+                        BackgroundColor="#121218">
+                        <Label
+                            Text="{Binding TotalBlockedCounterLabel}"
+                            TextColor="#22C55E"
+                            FontSize="14"
+                            FontAttributes="Bold" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button
+                            Grid.Column="0"
+                            Text="Sync Blocklists"
+                            Command="{Binding UpdateBlocklistsCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            BackgroundColor="#242432"
+                            BorderColor="#334155"
+                            BorderWidth="1"
+                            TextColor="#E2E8F0"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="42" />
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Whitelist Domain"
+                            Command="{Binding AddWhitelistedDomainCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            BackgroundColor="#242432"
+                            BorderColor="#334155"
+                            BorderWidth="1"
+                            TextColor="#00E5FF"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="42" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Primary Biometric Parental Shield Card -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 16"
+                Stroke="{Binding ParentalStatusColor}"
+                StrokeThickness="1.5"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="14">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label
+                                Text="{Binding ParentalStatusTitle}"
+                                TextColor="{Binding ParentalStatusColor}"
+                                FontSize="13"
+                                FontAttributes="Bold" />
+                            <Label
+                                Text="Biometric Parental Shield"
+                                TextColor="#FFFFFF"
+                                FontSize="19"
+                                FontAttributes="Bold" />
+                        </VerticalStackLayout>
+
+                        <Switch
+                            x:Name="ParentalShieldSwitch"
+                            Grid.Column="1"
+                            IsToggled="{Binding IsParentalShieldEnabled, Mode=OneWay}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Toggled="OnParentalShieldSwitchToggled"
+                            OnColor="#00E5FF"
+                            ThumbColor="#FFFFFF"
+                            VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label
+                        Text="{Binding ParentalStatusSubtitle}"
+                        TextColor="#CBD5E1"
+                        FontSize="13" />
+
+                    <!-- Active Protection Summary Pills -->
+                    <Border
+                        Padding="12"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#272730"
+                        BackgroundColor="#121218">
+                        <VerticalStackLayout Spacing="6">
+                            <Label
+                                Text="Protected Controls When Active"
+                                TextColor="#00E5FF"
+                                FontSize="12"
+                                FontAttributes="Bold" />
+                            <Label
+                                Text="• Family DoH Upstream: Cloudflare 1.1.1.3 + CleanBrowsing Family Filter"
+                                TextColor="#E2E8F0"
+                                FontSize="12" />
+                            <Label
+                                Text="• Adult Filter Engine: Blocks .xxx, .adult, .porn, .sex &amp; explicit domains"
+                                TextColor="#E2E8F0"
+                                FontSize="12" />
+                            <Label
+                                Text="• Study Streaming: Enforces YouTube-Restrict: Strict across YouTube requests"
+                                TextColor="#E2E8F0"
+                                FontSize="12" />
+                            <Label
+                                Text="• DNS Tamper Lock: Requires Parent Auth to stop DNS Shield or allowlist domains"
+                                TextColor="#E2E8F0"
+                                FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Biometric Hardware & Master PIN Fallback Card -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 16"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="Authentication &amp; Fallback PIN"
+                        TextColor="#FFFFFF"
+                        FontSize="17"
+                        FontAttributes="Bold" />
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Biometric Hardware" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding BiometricStatusText}" TextColor="#E2E8F0" FontSize="13" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Master PIN Fallback" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding PinStatusText}" TextColor="#E2E8F0" FontSize="13" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button
+                            Grid.Column="0"
+                            Text="Set / Change PIN"
+                            Command="{Binding ConfigureMasterPinCommand}"
+                            BackgroundColor="#00E5FF"
+                            TextColor="#0B0F17"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="44" />
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Test Biometrics"
+                            Command="{Binding TestBiometricUnlockCommand}"
+                            BackgroundColor="#242432"
+                            BorderColor="#334155"
+                            BorderWidth="1"
+                            TextColor="#FFFFFF"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="44" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Enterprise App Hardening & Runtime Integrity Card -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 16"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label
+                            Grid.Column="0"
+                            Text="App Hardening &amp; Vault Security"
+                            TextColor="#FFFFFF"
+                            FontSize="17"
+                            FontAttributes="Bold" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Re-Scan"
+                            Command="{Binding ReVerifyIntegrityCommand}"
+                            BackgroundColor="#242432"
+                            TextColor="#00E5FF"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            Padding="12,4"
+                            HeightRequest="32"
+                            CornerRadius="8" />
+                    </Grid>
+
+                    <Label Text="{Binding IntegrityStatusText}" TextColor="{Binding IntegrityStatusColor}" FontSize="13" FontAttributes="Bold" />
+                    <Label Text="{Binding ApkSignatureText}" TextColor="#94A3B8" FontSize="12" />
+                    <Label Text="Vault Encryption: AES-256-GCM (KeyStore / Windows DPAPI) + Strict HTTPS System CA Pinning" TextColor="#CBD5E1" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Android System-Wide Guardian Controls Card -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 16"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="System-Wide Guardian Engines"
+                        TextColor="#FFFFFF"
+                        FontSize="17"
+                        FontAttributes="Bold" />
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Accessibility App Locker (Play Store, Social, Browsers)" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding AppLockerStatusText}" TextColor="#E2E8F0" FontSize="12" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Device Administrator Uninstall Guard" TextColor="#94A3B8" FontSize="12" />
+                        <Label Text="{Binding DeviceAdminStatusText}" TextColor="#E2E8F0" FontSize="12" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button
+                            Grid.Column="0"
+                            Text="Configure App Locker"
+                            Command="{Binding OpenAppLockerSettingsCommand}"
+                            BackgroundColor="#242432"
+                            BorderColor="#334155"
+                            BorderWidth="1"
+                            TextColor="#E2E8F0"
+                            FontSize="12"
+                            CornerRadius="10"
+                            HeightRequest="42" />
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Enable Device Admin"
+                            Command="{Binding EnableDeviceAdminCommand}"
+                            BackgroundColor="#242432"
+                            BorderColor="#334155"
+                            BorderWidth="1"
+                            TextColor="#E2E8F0"
+                            FontSize="12"
+                            CornerRadius="10"
+                            HeightRequest="42" />
+                    </Grid>
+
+                    <Button
+                        Text="Start / Stop System DNS Firewall (VPN 1.1.1.3)"
+                        Command="{Binding ToggleSystemDnsFirewallCommand}"
+                        BackgroundColor="#122632"
+                        BorderColor="#00E5FF"
+                        BorderWidth="1"
+                        TextColor="#00E5FF"
+                        FontAttributes="Bold"
+                        CornerRadius="10"
+                        HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- App Setup & Account Shortcuts -->
+            <Border
+                Padding="18"
+                StrokeShape="RoundRectangle 16"
+                Stroke="#272730"
+                BackgroundColor="#1A1A24">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="Permissions &amp; Study Account"
+                        TextColor="#FFFFFF"
+                        FontSize="17"
+                        FontAttributes="Bold" />
+
+                    <Button
+                        Text="Review System Permissions (Storage, Alerts, LAN Wi-Fi)"
+                        Command="{Binding ReviewPermissionsCommand}"
+                        BackgroundColor="#242432"
+                        BorderColor="#334155"
+                        BorderWidth="1"
+                        TextColor="#E2E8F0"
+                        CornerRadius="10"
+                        HeightRequest="44" />
+
+                    <Button
+                        Text="YouTube Account &amp; Subscriptions Sync"
+                        Command="{Binding OpenStudyAuthCommand}"
+                        BackgroundColor="#242432"
+                        BorderColor="#334155"
+                        BorderWidth="1"
+                        TextColor="#E2E8F0"
+                        CornerRadius="10"
+                        HeightRequest="44" />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="#00E5FF"
+                HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

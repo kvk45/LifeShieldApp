@@ -1,0 +1,701 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.StudyPlayerPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="PlayerRootPage"
+    Title="Study Player"
+    Shell.NavBarIsVisible="False"
+    x:DataType="vm:StudyPlayerViewModel"
+    SizeChanged="OnPageSizeChanged"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="8" Padding="14,10,14,10">
+
+        <!-- Row 0: Compact Cinema Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Button
+                Grid.Column="0"
+                Text="←"
+                Command="{Binding GoBackCommand}"
+                BackgroundColor="#1A1A24"
+                BorderColor="#272730"
+                BorderWidth="1"
+                TextColor="#FFFFFF"
+                FontSize="18"
+                WidthRequest="42"
+                HeightRequest="38"
+                CornerRadius="12"
+                Padding="0"
+                SemanticProperties.Description="Back to feed" />
+
+            <Label
+                Grid.Column="1"
+                Text="{Binding NowPlayingTitle}"
+                TextColor="#FFFFFF"
+                FontAttributes="Bold"
+                FontSize="14"
+                MaxLines="1"
+                LineBreakMode="TailTruncation"
+                VerticalOptions="Center" />
+
+            <ActivityIndicator
+                Grid.Column="2"
+                IsRunning="{Binding IsResolvingStream}"
+                IsVisible="{Binding IsResolvingStream}"
+                Color="#00E5FF"
+                HeightRequest="20"
+                WidthRequest="20"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Row 1: Responsive YouTube Cinema Grid (Desktop: 2.5* Left + 1* Right; Mobile: Stacked) -->
+        <Grid
+            x:Name="ResponsiveBodyGrid"
+            Grid.Row="1"
+            ColumnDefinitions="2.5*,*"
+            RowDefinitions="*"
+            ColumnSpacing="16"
+            RowSpacing="12">
+
+            <!-- Primary Left Column: 16:9 Edge-to-Edge Player + Title + Channel + Horizontal Control Bar -->
+            <ScrollView
+                x:Name="PlayerPrimaryPanel"
+                Grid.Column="0"
+                Grid.Row="0"
+                VerticalScrollBarVisibility="Never">
+                <VerticalStackLayout Spacing="12">
+
+                    <!-- 16:9 Cinema Video Frame with Unified Dark Cinema Control Bar (No White Floating Controls) -->
+                    <Border
+                        x:Name="VideoContainer"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#272730"
+                        StrokeThickness="1"
+                        BackgroundColor="#000000"
+                        HeightRequest="320"
+                        HorizontalOptions="Fill"
+                        SizeChanged="OnVideoContainerSizeChanged">
+                        <Grid>
+                            <toolkit:MediaElement
+                                x:Name="StudyPlayer"
+                                Source="{Binding CurrentMediaSource}"
+                                ShouldMute="False"
+                                Volume="{Binding Volume}"
+                                ShouldAutoPlay="True"
+                                ShouldShowPlaybackControls="False"
+                                ShouldKeepScreenOn="{Binding KeepScreenOn}"
+                                Speed="{Binding PlaybackSpeed}"
+                                MetadataTitle="{Binding NowPlayingTitle}"
+                                MetadataArtist="{Binding NowPlayingArtist}"
+                                MetadataArtworkUrl="{Binding NowPlayingArtworkUrl}"
+                                MediaOpened="OnMediaOpened"
+                                MediaEnded="OnMediaEnded"
+                                MediaFailed="OnMediaFailed"
+                                StateChanged="OnMediaStateChanged"
+                                PositionChanged="OnPositionChanged" />
+
+                            <!-- Hidden synced companion audio player used automatically when video streams lack embedded audio -->
+                            <toolkit:MediaElement
+                                x:Name="CompanionAudioPlayer"
+                                Source="{Binding CompanionAudioSource}"
+                                ShouldMute="False"
+                                Volume="{Binding Volume}"
+                                ShouldAutoPlay="False"
+                                ShouldShowPlaybackControls="False"
+                                Speed="{Binding PlaybackSpeed}"
+                                Opacity="0"
+                                HeightRequest="1"
+                                WidthRequest="1"
+                                InputTransparent="True"
+                                MediaOpened="OnCompanionAudioOpened"
+                                MediaFailed="OnCompanionAudioFailed"
+                                MediaEnded="OnCompanionAudioEnded" />
+
+                            <!-- Initial Thumbnail Preview (Immediately hidden when video frames open) -->
+                            <Image
+                                Source="{Binding NowPlayingArtworkUrl}"
+                                Aspect="AspectFill"
+                                IsVisible="{Binding IsThumbnailOverlayVisible}"
+                                InputTransparent="True" />
+
+                            <!-- Single-Tap Control Toggle & Double-Tap Seek Zones over Viewport -->
+                            <Grid
+                                ColumnDefinitions="*,*"
+                                IsVisible="{Binding IsVideoVisible}">
+                                <BoxView Grid.Column="0" BackgroundColor="Transparent">
+                                    <BoxView.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            NumberOfTapsRequired="1"
+                                            Command="{Binding ToggleControlsVisibilityCommand}" />
+                                        <TapGestureRecognizer
+                                            NumberOfTapsRequired="2"
+                                            Command="{Binding SeekBackwardCommand}" />
+                                    </BoxView.GestureRecognizers>
+                                </BoxView>
+                                <BoxView Grid.Column="1" BackgroundColor="Transparent">
+                                    <BoxView.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            NumberOfTapsRequired="1"
+                                            Command="{Binding ToggleControlsVisibilityCommand}" />
+                                        <TapGestureRecognizer
+                                            NumberOfTapsRequired="2"
+                                            Command="{Binding SeekForwardCommand}" />
+                                    </BoxView.GestureRecognizers>
+                                </BoxView>
+                            </Grid>
+
+                            <!-- Transient -10s / +10s Seek HUD Pill -->
+                            <Border
+                                IsVisible="{Binding IsSeekOverlayVisible}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Padding="16,8"
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="0"
+                                BackgroundColor="#CC000000"
+                                InputTransparent="True">
+                                <Label
+                                    Text="{Binding SeekOverlayText}"
+                                    TextColor="#00E5FF"
+                                    FontSize="16"
+                                    FontAttributes="Bold" />
+                            </Border>
+
+                            <!-- Subtle Buffering Spinner Overlay -->
+                            <Border
+                                IsVisible="{Binding IsBuffering}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Padding="14"
+                                StrokeShape="RoundRectangle 28"
+                                StrokeThickness="0"
+                                BackgroundColor="#AA000000"
+                                InputTransparent="True">
+                                <ActivityIndicator
+                                    IsRunning="{Binding IsBuffering}"
+                                    Color="#00E5FF"
+                                    WidthRequest="28"
+                                    HeightRequest="28" />
+                            </Border>
+
+                            <!-- Unified Auto-Hiding Dark Cinema Control Bar pinned to the bottom edge -->
+                            <Border
+                                x:Name="DarkCinemaBar"
+                                VerticalOptions="End"
+                                HorizontalOptions="Fill"
+                                BackgroundColor="#CC121212"
+                                StrokeThickness="0"
+                                Padding="10,4,10,6">
+                                <VerticalStackLayout Spacing="2">
+                                    <Slider
+                                        Minimum="0"
+                                        Maximum="{Binding SliderDurationSeconds}"
+                                        Value="{Binding SliderPositionSeconds, Mode=TwoWay}"
+                                        MinimumTrackColor="#00E5FF"
+                                        MaximumTrackColor="#44FFFFFF"
+                                        ThumbColor="#00E5FF"
+                                        HeightRequest="24"
+                                        DragStarted="OnSeekSliderDragStarted"
+                                        DragCompleted="OnSeekSliderDragCompleted" />
+
+                                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                        <Button
+                                            Grid.Column="0"
+                                            Text="{Binding PlayPauseButtonText}"
+                                            Command="{Binding PlayPauseCommand}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="#FFFFFF"
+                                            FontSize="15"
+                                            FontAttributes="Bold"
+                                            WidthRequest="32"
+                                            HeightRequest="30"
+                                            Padding="0"
+                                            VerticalOptions="Center" />
+
+                                        <Button
+                                            Grid.Column="1"
+                                            Text="↺10s"
+                                            Command="{Binding SeekBackwardCommand}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="#CBD5E1"
+                                            FontSize="11"
+                                            HeightRequest="30"
+                                            Padding="5,0"
+                                            VerticalOptions="Center" />
+
+                                        <Button
+                                            Grid.Column="2"
+                                            Text="10s↻"
+                                            Command="{Binding SeekForwardCommand}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="#CBD5E1"
+                                            FontSize="11"
+                                            HeightRequest="30"
+                                            Padding="5,0"
+                                            VerticalOptions="Center" />
+
+                                        <HorizontalStackLayout Grid.Column="3" Spacing="3" VerticalOptions="Center">
+                                            <Label Text="{Binding PositionDisplay}" TextColor="#FFFFFF" FontSize="11" VerticalOptions="Center" />
+                                            <Label Text="/" TextColor="#64748B" FontSize="11" VerticalOptions="Center" />
+                                            <Label Text="{Binding DurationDisplay}" TextColor="#94A3B8" FontSize="11" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+
+                                        <BoxView Grid.Column="4" BackgroundColor="Transparent" />
+
+                                        <HorizontalStackLayout Grid.Column="5" Spacing="3" VerticalOptions="Center">
+                                            <Label Text="🔊" TextColor="#00E5FF" FontSize="11" VerticalOptions="Center" />
+                                            <Slider
+                                                WidthRequest="68"
+                                                Minimum="0"
+                                                Maximum="1"
+                                                Value="{Binding Volume, Mode=TwoWay}"
+                                                MinimumTrackColor="#00E5FF"
+                                                MaximumTrackColor="#44FFFFFF"
+                                                ThumbColor="#FFFFFF"
+                                                VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+
+                                        <!-- Clean Quality Dropdown Picker -->
+                                        <Border
+                                            Grid.Column="6"
+                                            Padding="6,0"
+                                            StrokeShape="RoundRectangle 8"
+                                            Stroke="#272730"
+                                            BackgroundColor="#1E1E1E"
+                                            VerticalOptions="Center">
+                                            <Picker
+                                                Title="Quality"
+                                                ItemsSource="{Binding AvailableQualities}"
+                                                ItemDisplayBinding="{Binding Label}"
+                                                SelectedItem="{Binding SelectedQuality, Mode=TwoWay}"
+                                                TextColor="#00E5FF"
+                                                TitleColor="#94A3B8"
+                                                FontSize="11"
+                                                HeightRequest="30"
+                                                MinimumWidthRequest="96" />
+                                        </Border>
+
+                                        <!-- Clean Speed Dropdown Picker -->
+                                        <Border
+                                            Grid.Column="7"
+                                            Padding="6,0"
+                                            StrokeShape="RoundRectangle 8"
+                                            Stroke="#272730"
+                                            BackgroundColor="#1E1E1E"
+                                            VerticalOptions="Center">
+                                            <Picker
+                                                Title="Speed"
+                                                ItemsSource="{Binding SpeedOptions}"
+                                                SelectedItem="{Binding SelectedSpeedLabel, Mode=TwoWay}"
+                                                TextColor="#FFFFFF"
+                                                TitleColor="#94A3B8"
+                                                FontSize="11"
+                                                HeightRequest="30"
+                                                MinimumWidthRequest="64" />
+                                        </Border>
+
+                                        <!-- Bookmark Timestamp Button inside Player Control Bar -->
+                                        <Button
+                                            Grid.Column="8"
+                                            Text="★"
+                                            Command="{Binding OpenBookmarkModalCommand}"
+                                            BackgroundColor="#1E1E1E"
+                                            BorderColor="#00E5FF"
+                                            BorderWidth="1"
+                                            TextColor="#00E5FF"
+                                            FontSize="14"
+                                            WidthRequest="32"
+                                            HeightRequest="30"
+                                            CornerRadius="8"
+                                            Padding="0"
+                                            VerticalOptions="Center"
+                                            SemanticProperties.Description="Bookmark custom timestamp" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Video Title (Bold 18sp) -->
+                    <Label
+                        Text="{Binding NowPlayingTitle}"
+                        TextColor="#FFFFFF"
+                        FontSize="18"
+                        FontAttributes="Bold"
+                        MaxLines="2"
+                        LineBreakMode="TailTruncation" />
+
+                    <!-- Channel Avatar + Name (Tap -> Channel Hub) + Interactive Subscribe Pill + Save -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenChannelDetailCommand}" />
+                            </Grid.GestureRecognizers>
+
+                            <Border
+                                Grid.Column="0"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="0"
+                                BackgroundColor="#00E5FF">
+                                <Label
+                                    Text="{Binding ChannelInitial}"
+                                    TextColor="#0F0F12"
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding NowPlayingArtist}"
+                                    TextColor="#00E5FF"
+                                    FontAttributes="Bold"
+                                    FontSize="14"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding ActiveStreamQuality}"
+                                    TextColor="#94A3B8"
+                                    FontSize="12"
+                                    LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Button
+                            Grid.Column="1"
+                            Text="{Binding SubscribeButtonText}"
+                            Command="{Binding SubscribeButtonCommand}"
+                            BackgroundColor="{Binding SubscribeButtonBackgroundColor}"
+                            TextColor="#FFFFFF"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            CornerRadius="18"
+                            Padding="14,6"
+                            HeightRequest="36"
+                            VerticalOptions="Center" />
+
+                        <Button
+                            Grid.Column="2"
+                            Text="{Binding BookmarkButtonText}"
+                            Command="{Binding ToggleBookmarkCommand}"
+                            BackgroundColor="#1A1A24"
+                            BorderColor="#00E5FF"
+                            BorderWidth="1"
+                            TextColor="#00E5FF"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            CornerRadius="18"
+                            Padding="12,6"
+                            HeightRequest="36"
+                            VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Error Banner -->
+                    <Border
+                        IsVisible="{Binding HasError}"
+                        Padding="10,6"
+                        StrokeShape="RoundRectangle 8"
+                        BackgroundColor="#2A1215"
+                        Stroke="#7F1D1D">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label
+                                Grid.Column="0"
+                                Text="{Binding ErrorBanner}"
+                                TextColor="#FCA5A5"
+                                FontSize="12"
+                                VerticalOptions="Center" />
+                            <Button
+                                Grid.Column="1"
+                                Text="OK"
+                                Command="{Binding DismissErrorCommand}"
+                                BackgroundColor="Transparent"
+                                TextColor="#FCA5A5"
+                                FontSize="11"
+                                Padding="6,2"
+                                MinimumHeightRequest="26" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Horizontal Control Strip: Speed Presets + Audio-Only + Download (Quality Dropdown lives inside Cinema Bar) -->
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="6" Padding="0,2">
+                            <!-- Speed Chips (0.5x to 2.0x) -->
+                            <Button Text="0.5x" Command="{Binding SetPlaybackSpeedCommand}" CommandParameter="0.5" BackgroundColor="#1A1A24" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" MinimumHeightRequest="34" />
+                            <Button Text="0.75x" Command="{Binding SetPlaybackSpeedCommand}" CommandParameter="0.75" BackgroundColor="#1A1A24" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" MinimumHeightRequest="34" />
+                            <Button Text="1.0x" Command="{Binding SetPlaybackSpeedCommand}" CommandParameter="1.0" BackgroundColor="#1A1A24" TextColor="#00E5FF" FontSize="11" CornerRadius="14" Padding="10,4" MinimumHeightRequest="34" />
+                            <Button Text="1.25x" Command="{Binding SetPlaybackSpeedCommand}" CommandParameter="1.25" BackgroundColor="#1A1A24" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" MinimumHeightRequest="34" />
+                            <Button Text="1.5x" Command="{Binding SetPlaybackSpeedCommand}" CommandParameter="1.5" BackgroundColor="#1A1A24" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" MinimumHeightRequest="34" />
+                            <Button Text="2.0x" Command="{Binding SetPlaybackSpeedCommand}" CommandParameter="2.0" BackgroundColor="#1A1A24" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" MinimumHeightRequest="34" />
+
+                            <BoxView WidthRequest="1" HeightRequest="22" BackgroundColor="#272730" VerticalOptions="Center" Margin="2,0" />
+
+                            <Button
+                                Text="{Binding AudioModeButtonText}"
+                                Command="{Binding ToggleAudioOnlyModeCommand}"
+                                BackgroundColor="#1A1A24"
+                                BorderColor="#00E5FF"
+                                BorderWidth="1"
+                                TextColor="#00E5FF"
+                                FontSize="11"
+                                FontAttributes="Bold"
+                                CornerRadius="16"
+                                Padding="12,4"
+                                MinimumHeightRequest="34" />
+
+                            <Button
+                                Text="Download"
+                                Command="{Binding DownloadLectureCommand}"
+                                BackgroundColor="#00E5FF"
+                                TextColor="#0F0F12"
+                                FontSize="11"
+                                FontAttributes="Bold"
+                                CornerRadius="16"
+                                Padding="14,4"
+                                MinimumHeightRequest="34" />
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Secondary Right/Bottom Panel: Dedicated Vertically Scrollable Up Next Sidebar -->
+            <Border
+                x:Name="UpNextSidebarPanel"
+                Grid.Column="1"
+                Grid.Row="0"
+                Padding="12"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#272730"
+                BackgroundColor="#14141B">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <Label
+                        Grid.Row="0"
+                        Text="Up Next / Recommendations"
+                        TextColor="#FFFFFF"
+                        FontAttributes="Bold"
+                        FontSize="15" />
+
+                    <CollectionView
+                        Grid.Row="1"
+                        ItemsSource="{Binding UpNextQueue}"
+                        ItemSizingStrategy="MeasureFirstItem"
+                        RemainingItemsThreshold="3"
+                        RemainingItemsThresholdReachedCommand="{Binding LoadMoreQueueVideosCommand}"
+                        SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Label
+                                Text="End of current lecture queue."
+                                TextColor="#64748B"
+                                FontSize="12"
+                                Margin="4,12" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:StudyVideoItem">
+                                <Border
+                                    Padding="8"
+                                    StrokeShape="RoundRectangle 10"
+                                    Stroke="#272730"
+                                    BackgroundColor="#1A1A24">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={x:Reference PlayerRootPage}, Path=BindingContext.PlayQueuedVideoCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+
+                                    <Grid ColumnDefinitions="120,*" ColumnSpacing="10">
+                                        <Grid Grid.Column="0" WidthRequest="120" HeightRequest="68">
+                                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                                                <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="120" HeightRequest="68" />
+                                            </Border>
+                                            <Border
+                                                HorizontalOptions="End"
+                                                VerticalOptions="End"
+                                                Margin="3"
+                                                Padding="4,1"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 4"
+                                                BackgroundColor="#DD000000">
+                                                <Label Text="{Binding DurationDisplay}" TextColor="#FFFFFF" FontSize="10" FontAttributes="Bold" />
+                                            </Border>
+                                        </Grid>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                            <Label
+                                                Text="{Binding Title}"
+                                                TextColor="#FFFFFF"
+                                                FontAttributes="Bold"
+                                                FontSize="13"
+                                                MaxLines="2"
+                                                LineBreakMode="TailTruncation" />
+                                            <Label
+                                                Text="{Binding ChannelName}"
+                                                TextColor="#00E5FF"
+                                                FontSize="11"
+                                                LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+        <!-- Custom Timestamp Study Bookmark Modal Overlay -->
+        <Grid
+            Grid.RowSpan="2"
+            IsVisible="{Binding IsBookmarkModalVisible}"
+            BackgroundColor="#B8000000"
+            Padding="20"
+            ZIndex="50">
+            <Border
+                MaximumWidthRequest="440"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Padding="20"
+                StrokeShape="RoundRectangle 16"
+                Stroke="#00E5FF"
+                StrokeThickness="1.5"
+                BackgroundColor="#16161F">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label
+                                Text="Save Study Timestamp Bookmark"
+                                TextColor="#FFFFFF"
+                                FontSize="17"
+                                FontAttributes="Bold" />
+                            <Label
+                                Text="{Binding NowPlayingTitle}"
+                                TextColor="#94A3B8"
+                                FontSize="12"
+                                MaxLines="1"
+                                LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Border
+                            Grid.Column="1"
+                            Padding="10,4"
+                            StrokeShape="RoundRectangle 8"
+                            Stroke="#00E5FF"
+                            BackgroundColor="#122632"
+                            VerticalOptions="Center">
+                            <Label
+                                Text="{Binding BookmarkTimestampPreview}"
+                                TextColor="#00E5FF"
+                                FontSize="14"
+                                FontAttributes="Bold" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Editable Hours : Minutes : Seconds -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Bookmark Time (Hours : Minutes : Seconds)" TextColor="#CBD5E1" FontSize="12" FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*,Auto,*,Auto,*" ColumnSpacing="6">
+                            <Border Grid.Column="0" Padding="8,2" StrokeShape="RoundRectangle 10" Stroke="#272730" BackgroundColor="#0F0F14">
+                                <Entry
+                                    Text="{Binding BookmarkHoursText, Mode=TwoWay}"
+                                    Keyboard="Numeric"
+                                    MaxLength="2"
+                                    HorizontalTextAlignment="Center"
+                                    TextColor="#FFFFFF"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    Placeholder="HH"
+                                    PlaceholderColor="#64748B" />
+                            </Border>
+                            <Label Grid.Column="1" Text=":" TextColor="#00E5FF" FontSize="18" FontAttributes="Bold" VerticalOptions="Center" />
+                            <Border Grid.Column="2" Padding="8,2" StrokeShape="RoundRectangle 10" Stroke="#272730" BackgroundColor="#0F0F14">
+                                <Entry
+                                    Text="{Binding BookmarkMinutesText, Mode=TwoWay}"
+                                    Keyboard="Numeric"
+                                    MaxLength="2"
+                                    HorizontalTextAlignment="Center"
+                                    TextColor="#FFFFFF"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    Placeholder="MM"
+                                    PlaceholderColor="#64748B" />
+                            </Border>
+                            <Label Grid.Column="3" Text=":" TextColor="#00E5FF" FontSize="18" FontAttributes="Bold" VerticalOptions="Center" />
+                            <Border Grid.Column="4" Padding="8,2" StrokeShape="RoundRectangle 10" Stroke="#272730" BackgroundColor="#0F0F14">
+                                <Entry
+                                    Text="{Binding BookmarkSecondsText, Mode=TwoWay}"
+                                    Keyboard="Numeric"
+                                    MaxLength="2"
+                                    HorizontalTextAlignment="Center"
+                                    TextColor="#FFFFFF"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    Placeholder="SS"
+                                    PlaceholderColor="#64748B" />
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Quick Offset Chips (+10m, +15m, +30m, +1h, +2h, Current) -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Quick Jump Offsets" TextColor="#94A3B8" FontSize="11" />
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="6">
+                                <Button Text="Current" Command="{Binding ResetBookmarkToCurrentCommand}" BackgroundColor="#242432" TextColor="#00E5FF" FontSize="11" FontAttributes="Bold" CornerRadius="14" Padding="10,4" HeightRequest="32" />
+                                <Button Text="+10m" Command="{Binding AddBookmarkOffsetCommand}" CommandParameter="600" BackgroundColor="#242432" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" HeightRequest="32" />
+                                <Button Text="+15m" Command="{Binding AddBookmarkOffsetCommand}" CommandParameter="900" BackgroundColor="#242432" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" HeightRequest="32" />
+                                <Button Text="+30m" Command="{Binding AddBookmarkOffsetCommand}" CommandParameter="1800" BackgroundColor="#242432" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" HeightRequest="32" />
+                                <Button Text="+1h" Command="{Binding AddBookmarkOffsetCommand}" CommandParameter="3600" BackgroundColor="#242432" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" HeightRequest="32" />
+                                <Button Text="+2h" Command="{Binding AddBookmarkOffsetCommand}" CommandParameter="7200" BackgroundColor="#242432" TextColor="#E2E8F0" FontSize="11" CornerRadius="14" Padding="10,4" HeightRequest="32" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+
+                    <!-- Optional Note / Topic Label -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Optional Topic Label" TextColor="#CBD5E1" FontSize="12" FontAttributes="Bold" />
+                        <Border Padding="10,2" StrokeShape="RoundRectangle 10" Stroke="#272730" BackgroundColor="#0F0F14">
+                            <Entry
+                                Text="{Binding BookmarkLabelText, Mode=TwoWay}"
+                                Placeholder="e.g. Important Topic, Revision Part 2"
+                                PlaceholderColor="#64748B"
+                                TextColor="#FFFFFF"
+                                FontSize="13" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Modal Action Buttons -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button
+                            Grid.Column="0"
+                            Text="Cancel"
+                            Command="{Binding CloseBookmarkModalCommand}"
+                            BackgroundColor="#242432"
+                            TextColor="#CBD5E1"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="42" />
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Save Bookmark"
+                            Command="{Binding ConfirmSaveBookmarkCommand}"
+                            BackgroundColor="#00E5FF"
+                            TextColor="#0B0F17"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="42" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

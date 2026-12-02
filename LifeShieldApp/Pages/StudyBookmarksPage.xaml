@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeShieldApp.Pages.StudyBookmarksPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeShieldApp.Models"
+    xmlns:data="clr-namespace:LifeShieldApp.Data"
+    xmlns:vm="clr-namespace:LifeShieldApp.PageModels"
+    x:Name="BookmarksRootPage"
+    Title="Saved Lectures"
+    x:DataType="vm:StudyBookmarksViewModel"
+    BackgroundColor="#0F0F12">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="10" Padding="12,12,12,0">
+
+        <!-- Segmented Switch: Timestamp Bookmarks vs Study History -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button
+                Grid.Column="0"
+                Text="Bookmarks"
+                Command="{Binding SelectBookmarksTabCommand}"
+                BackgroundColor="#00E5FF"
+                TextColor="#0F0F12"
+                FontAttributes="Bold"
+                CornerRadius="18"
+                HeightRequest="40">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding ShowingHistory}" Value="True">
+                        <Setter Property="BackgroundColor" Value="#1A1A24" />
+                        <Setter Property="TextColor" Value="#94A3B8" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <Button
+                Grid.Column="1"
+                Text="Study History"
+                Command="{Binding SelectHistoryTabCommand}"
+                BackgroundColor="#1A1A24"
+                TextColor="#94A3B8"
+                FontAttributes="Bold"
+                CornerRadius="18"
+                HeightRequest="40">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding ShowingHistory}" Value="True">
+                        <Setter Property="BackgroundColor" Value="#00E5FF" />
+                        <Setter Property="TextColor" Value="#0F0F12" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- Custom Timestamp Bookmarks Collection (Shows Timestamp Badge + Topic Label) -->
+        <CollectionView
+            Grid.Row="1"
+            IsVisible="{Binding ShowTimestampBookmarks}"
+            ItemsSource="{Binding TimestampBookmarks}"
+            ItemSizingStrategy="MeasureFirstItem"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="28" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label
+                        Text="{Binding EmptyMessage}"
+                        TextColor="#94A3B8"
+                        FontSize="14"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:StudyTimestampBookmark">
+                    <Border
+                        Margin="4,4"
+                        Padding="10"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#272730"
+                        BackgroundColor="#1A1A24">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={x:Reference BookmarksRootPage}, Path=BindingContext.OpenTimestampBookmarkCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="136,*,Auto" ColumnSpacing="10">
+                            <Grid Grid.Column="0" WidthRequest="136" HeightRequest="76">
+                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                                    <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="136" HeightRequest="76" />
+                                </Border>
+                                <Border
+                                    HorizontalOptions="End"
+                                    VerticalOptions="End"
+                                    Margin="4"
+                                    Padding="6,2"
+                                    StrokeThickness="1"
+                                    Stroke="#00E5FF"
+                                    StrokeShape="RoundRectangle 6"
+                                    BackgroundColor="#E60B132B">
+                                    <Label
+                                        Text="{Binding TimestampDisplay}"
+                                        TextColor="#00E5FF"
+                                        FontSize="10"
+                                        FontAttributes="Bold" />
+                                </Border>
+                            </Grid>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding Title}"
+                                    TextColor="#FFFFFF"
+                                    FontAttributes="Bold"
+                                    FontSize="14"
+                                    MaxLines="2"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding ChannelName}"
+                                    TextColor="#00E5FF"
+                                    FontSize="12"
+                                    LineBreakMode="TailTruncation" />
+                                <Border
+                                    HorizontalOptions="Start"
+                                    Padding="8,2"
+                                    StrokeShape="RoundRectangle 6"
+                                    Stroke="#272730"
+                                    BackgroundColor="#122632">
+                                    <Label
+                                        Text="{Binding TimestampBadgeText}"
+                                        TextColor="#E2E8F0"
+                                        FontSize="11"
+                                        FontAttributes="Bold"
+                                        LineBreakMode="TailTruncation" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="2"
+                                Text="✕"
+                                Command="{Binding Source={x:Reference BookmarksRootPage}, Path=BindingContext.DeleteTimestampBookmarkCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="Transparent"
+                                TextColor="#FCA5A5"
+                                FontSize="15"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                Padding="0"
+                                VerticalOptions="Start" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Study Watch History Collection -->
+        <CollectionView
+            Grid.Row="1"
+            IsVisible="{Binding ShowingHistory}"
+            ItemsSource="{Binding Lectures}"
+            ItemSizingStrategy="MeasureFirstItem"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="28" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label
+                        Text="{Binding EmptyMessage}"
+                        TextColor="#94A3B8"
+                        FontSize="14"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:SavedLecture">
+                    <Border
+                        Margin="4,4"
+                        Padding="10"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="#272730"
+                        BackgroundColor="#1A1A24">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={x:Reference BookmarksRootPage}, Path=BindingContext.OpenLectureCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="136,*,Auto" ColumnSpacing="10">
+                            <Border Grid.Column="0" WidthRequest="136" HeightRequest="76" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="#0F0F12">
+                                <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" WidthRequest="136" HeightRequest="76" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label
+                                    Text="{Binding Title}"
+                                    TextColor="#FFFFFF"
+                                    FontAttributes="Bold"
+                                    FontSize="14"
+                                    MaxLines="2"
+                                    LineBreakMode="TailTruncation" />
+                                <Label
+                                    Text="{Binding ChannelName}"
+                                    TextColor="#00E5FF"
+                                    FontSize="12"
+                                    LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="2"
+                                Text="✕"
+                                IsVisible="{Binding IsBookmarked}"
+                                Command="{Binding Source={x:Reference BookmarksRootPage}, Path=BindingContext.RemoveBookmarkCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="Transparent"
+                                TextColor="#FCA5A5"
+                                FontSize="15"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                Padding="0"
+                                VerticalOptions="Start" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
